@@ -1,0 +1,10 @@
+Category	Tag	Examples (Chinese Context)	Why it causes unease
+Texture	texture_slimey	Okra (秋葵), Yam (山药), Fungus (木耳), Natto, Raw Egg	Viscous liquids can trigger gag reflexes.
+Texture	texture_gristly	Cartilage (脆骨), Tendon (牛筋), Chicken Feet	"Hard but chewy" textures can be over-stimulating.
+Texture	texture_mushy	Overcooked Zucchini, Eggplant (茄子)	Lack of resistance when chewing.
+Structure	bone_in	Whole Fish, Ribs, Chicken Wings	Requires manual separation in mouth (high sensory effort/risk of choking).
+Structure	skin_on	Chicken skin, Fish skin	Flabby or rubbery texture.
+Visual	visual_eyes	Whole Fish, Shrimp Heads	Eye contact with food (common phobia).
+Visual	trypophobia	Lotus Root (莲藕)	Cluster of holes (strong visual trigger).
+Smell	smell_pungent	Stinky Tofu, Durian, Fermented Bean Curd, Cilantro	Strong olfactory triggers.
+Effort	high_executive_function	(Recipe Level Tag)	Lots of chopping, precise timing, multitasking.

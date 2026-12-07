@@ -1,0 +1,338 @@
+[
+  {
+    "slug": "milk",
+    "name_en": "Milk",
+    "name_cn": "牛奶",
+    "aliases": ["milk", "cow's milk", "dairy", "牛奶", "乳制品"],
+    "category": "dairy"
+  },
+  {
+    "slug": "butter",
+    "name_en": "Butter",
+    "name_cn": "黄油",
+    "aliases": ["butter", "cow butter", "ghee", "黄油", "牛油"],
+    "category": "dairy"
+  },
+  {
+    "slug": "cheese",
+    "name_en": "Cheese",
+    "name_cn": "奶酪",
+    "aliases": ["cheese", "cheddar", "mozzarella", "parmesan", "奶酪", "芝士", "干酪"],
+    "category": "dairy"
+  },
+  {
+    "slug": "yogurt",
+    "name_en": "Yogurt",
+    "name_cn": "酸奶",
+    "aliases": ["yogurt", "yoghurt", "greek yogurt", "酸奶", "乳酪"],
+    "category": "dairy"
+  },
+  {
+    "slug": "egg",
+    "name_en": "Egg",
+    "name_cn": "鸡蛋",
+    "aliases": ["egg", "chicken egg", "egg white", "egg yolk", "鸡蛋", "蛋液"],
+    "category": "eggs"
+  },
+  {
+    "slug": "mayonnaise",
+    "name_en": "Mayonnaise",
+    "name_cn": "蛋黄酱",
+    "aliases": ["mayonnaise", "mayo", "蛋黄酱", "美乃滋"],
+    "category": "eggs"
+  },
+  {
+    "slug": "peanut",
+    "name_en": "Peanut",
+    "name_cn": "花生",
+    "aliases": ["peanut", "groundnut", "earthnut", "花生", "落花生"],
+    "category": "peanuts"
+  },
+  {
+    "slug": "peanut-butter",
+    "name_en": "Peanut Butter",
+    "name_cn": "花生酱",
+    "aliases": ["peanut butter", "peanut paste", "花生酱"],
+    "category": "peanuts"
+  },
+  {
+    "slug": "peanut-oil",
+    "name_en": "Peanut Oil",
+    "name_cn": "花生油",
+    "aliases": ["peanut oil", "arachis oil", "花生油"],
+    "category": "peanuts"
+  },
+  {
+    "slug": "almond",
+    "name_en": "Almond",
+    "name_cn": "杏仁",
+    "aliases": ["almond", "badam", "杏仁", "扁桃仁"],
+    "category": "tree_nuts"
+  },
+  {
+    "slug": "walnut",
+    "name_en": "Walnut",
+    "name_cn": "核桃",
+    "aliases": ["walnut", "english walnut", "核桃"],
+    "category": "tree_nuts"
+  },
+  {
+    "slug": "cashew",
+    "name_en": "Cashew",
+    "name_cn": "腰果",
+    "aliases": ["cashew", "cashew nut", "腰果"],
+    "category": "tree_nuts"
+  },
+  {
+    "slug": "pistachio",
+    "name_en": "Pistachio",
+    "name_cn": "开心果",
+    "aliases": ["pistachio", "pistachio nut", "开心果"],
+    "category": "tree_nuts"
+  },
+  {
+    "slug": "hazelnut",
+    "name_en": "Hazelnut",
+    "name_cn": "榛子",
+    "aliases": ["hazelnut", "filbert", "榛子"],
+    "category": "tree_nuts"
+  },
+  {
+    "slug": "pecan",
+    "name_en": "Pecan",
+    "name_cn": "碧根果",
+    "aliases": ["pecan", "碧根果", "长寿果"],
+    "category": "tree_nuts"
+  },
+  {
+    "slug": "wheat-flour",
+    "name_en": "Wheat Flour",
+    "name_cn": "小麦粉",
+    "aliases": ["wheat flour", "all-purpose flour", "bread flour", "cake flour", "小麦粉", "面粉"],
+    "category": "wheat"
+  },
+  {
+    "slug": "seitan",
+    "name_en": "Wheat Gluten",
+    "name_cn": "面筋",
+    "aliases": ["seitan", "wheat gluten", "vital wheat gluten", "面筋", "烤麸"],
+    "category": "wheat"
+  },
+  {
+    "slug": "soybean",
+    "name_en": "Soybean",
+    "name_cn": "大豆",
+    "aliases": ["soybean", "soya bean", "edamame", "大豆", "黄豆", "毛豆"],
+    "category": "soybeans"
+  },
+  {
+    "slug": "tofu",
+    "name_en": "Tofu",
+    "name_cn": "豆腐",
+    "aliases": ["tofu", "bean curd", "doufu", "豆腐"],
+    "category": "soybeans"
+  },
+  {
+    "slug": "soy-sauce",
+    "name_en": "Soy Sauce",
+    "name_cn": "酱油",
+    "aliases": ["soy sauce", "shoyu", "tamari", "酱油", "生抽", "老抽"],
+    "category": "soybeans"
+  },
+  {
+    "slug": "soy-milk",
+    "name_en": "Soy Milk",
+    "name_cn": "豆浆",
+    "aliases": ["soy milk", "soymilk", "soy drink", "豆浆", "豆奶"],
+    "category": "soybeans"
+  },
+  {
+    "slug": "fish",
+    "name_en": "Fish",
+    "name_cn": "鱼",
+    "aliases": ["fish", "finfish", "salmon", "tuna", "cod", "鱼", "鱼类"],
+    "category": "fish"
+  },
+  {
+    "slug": "shrimp",
+    "name_en": "Shrimp",
+    "name_cn": "虾",
+    "aliases": ["shrimp", "prawn", "虾", "海米", "虾仁"],
+    "category": "shellfish"
+  },
+  {
+    "slug": "crab",
+    "name_en": "Crab",
+    "name_cn": "螃蟹",
+    "aliases": ["crab", "螃蟹", "蟹肉"],
+    "category": "shellfish"
+  },
+  {
+    "slug": "lobster",
+    "name_en": "Lobster",
+    "name_cn": "龙虾",
+    "aliases": ["lobster", "crayfish", "龙虾", "小龙虾"],
+    "category": "shellfish"
+  },
+  {
+    "slug": "mollusk",
+    "name_en": "Mollusks",
+    "name_cn": "贝类",
+    "aliases": ["clam", "mussel", "oyster", "scallop", "贝类", "蛤蜊", "牡蛎"],
+    "category": "shellfish"
+  },
+  {
+    "slug": "sesame-seed",
+    "name_en": "Sesame Seed",
+    "name_cn": "芝麻",
+    "aliases": ["sesame seed", "white sesame", "black sesame", "芝麻"],
+    "category": "sesame"
+  },
+  {
+    "slug": "sesame-oil",
+    "name_en": "Sesame Oil",
+    "name_cn": "芝麻油",
+    "aliases": ["sesame oil", "toasted sesame oil", "芝麻油", "香油", "麻油"],
+    "category": "sesame"
+  },
+  {
+    "slug": "tahini",
+    "name_en": "Tahini",
+    "name_cn": "芝麻酱",
+    "aliases": ["tahini", "sesame paste", "芝麻酱"],
+    "category": "sesame"
+  },
+  {
+    "slug": "milk",
+    "name_en": "Milk",
+    "name_cn": "牛奶",
+    "aliases": ["milk", "cow's milk", "牛奶", "鲜奶", "乳制品"],
+    "category": ["dairy"]
+  },
+  {
+    "slug": "butter",
+    "name_en": "Butter",
+    "name_cn": "黄油",
+    "aliases": ["butter", "黄油", "牛油"],
+    "category": ["dairy"]
+  },
+  {
+    "slug": "cheese",
+    "name_en": "Cheese",
+    "name_cn": "奶酪",
+    "aliases": ["cheese", "奶酪", "芝士", "干酪"],
+    "category": ["dairy"]
+  },
+  {
+    "slug": "egg",
+    "name_en": "Egg",
+    "name_cn": "鸡蛋",
+    "aliases": ["egg", "eggs", "鸡蛋", "蛋类"],
+    "category": ["egg"]
+  },
+  {
+    "slug": "peanut",
+    "name_en": "Peanut",
+    "name_cn": "花生",
+    "aliases": ["peanut", "groundnut", "花生", "落花生"],
+    "category": ["peanut"]
+  },
+  {
+    "slug": "peanut-oil",
+    "name_en": "Peanut Oil",
+    "name_cn": "花生油",
+    "aliases": ["peanut oil", "groundnut oil", "花生油"],
+    "category": ["peanut"]
+  },
+  {
+    "slug": "almond",
+    "name_en": "Almond",
+    "name_cn": "杏仁",
+    "aliases": ["almond", "杏仁", "扁桃仁"],
+    "category": ["tree nut"]
+  },
+  {
+    "slug": "walnut",
+    "name_en": "Walnut",
+    "name_cn": "核桃",
+    "aliases": ["walnut", "核桃"],
+    "category": ["tree nut"]
+  },
+  {
+    "slug": "cashew",
+    "name_en": "Cashew",
+    "name_cn": "腰果",
+    "aliases": ["cashew", "腰果"],
+    "category": ["tree nut"]
+  },
+  {
+    "slug": "wheat-flour",
+    "name_en": "Wheat Flour",
+    "name_cn": "面粉",
+    "aliases": ["flour", "wheat flour", "all-purpose flour", "面粉", "小麦粉"],
+    "category": ["wheat"]
+  },
+  {
+    "slug": "soy-sauce",
+    "name_en": "Soy Sauce",
+    "name_cn": "酱油",
+    "aliases": ["soy sauce", "shoyu", "酱油", "生抽", "老抽"],
+    "category": ["soybean", "wheat"]
+  },
+  {
+    "slug": "soybean",
+    "name_en": "Soybean",
+    "name_cn": "大豆",
+    "aliases": ["soybean", "soya bean", "edamame", "大豆", "黄豆", "毛豆"],
+    "category": ["soybean"]
+  },
+  {
+    "slug": "tofu",
+    "name_en": "Tofu",
+    "name_cn": "豆腐",
+    "aliases": ["tofu", "bean curd", "豆腐"],
+    "category": ["soybean"]
+  },
+  {
+    "slug": "soy-milk",
+    "name_en": "Soy Milk",
+    "name_cn": "豆奶",
+    "aliases": ["soy milk", "soya milk", "豆奶", "豆浆"],
+    "category": ["soybean"]
+  },
+  {
+    "slug": "fish",
+    "name_en": "Fish",
+    "name_cn": "鱼",
+    "aliases": ["fish", "fish fillet", "鱼", "鱼肉", "鱼类"],
+    "category": ["fish"]
+  },
+  {
+    "slug": "shrimp",
+    "name_en": "Shrimp",
+    "name_cn": "虾",
+    "aliases": ["shrimp", "prawn", "虾", "大虾", "海米"],
+    "category": ["shellfish"]
+  },
+  {
+    "slug": "crab",
+    "name_en": "Crab",
+    "name_cn": "蟹",
+    "aliases": ["crab", "蟹", "螃蟹"],
+    "category": ["shellfish"]
+  },
+  {
+    "slug": "sesame-seed",
+    "name_en": "Sesame Seed",
+    "name_cn": "芝麻",
+    "aliases": ["sesame", "sesame seed", "芝麻", "白芝麻", "黑芝麻"],
+    "category": ["sesame"]
+  },
+  {
+    "slug": "sesame-oil",
+    "name_en": "Sesame Oil",
+    "name_cn": "芝麻油",
+    "aliases": ["sesame oil", "sesame seed oil", "芝麻油", "香油", "麻油"],
+    "category": ["sesame"]
+  }
+]
