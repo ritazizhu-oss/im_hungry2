@@ -95,6 +95,10 @@
         .lang-bar { display: flex; justify-content: flex-end; margin-bottom: -10px; }
         .lang-btn { border: 2px solid var(--secondary); background: white; color: var(--primary); border-radius: 14px; padding: 4px 12px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
         .ing-row { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; margin-top: 6px; }
+        .ing-row .ing-name { flex: 1; min-width: 0; }
+        .ing-add { display: flex; gap: 8px; margin-top: 10px; }
+        .ing-add .input-box { flex: 1; min-width: 0; padding: 8px 10px; font-size: 0.9rem; }
+        .ing-add .btn-secondary { width: auto; margin-top: 0; flex-shrink: 0; }
     </style>
 </head>
 <body>
@@ -297,6 +301,10 @@
             'plan.nothingDeducted': 'Nothing needed deducting from the fridge.',
             'plan.enjoy': '🎉 Enjoy! {msg}',
             'plan.shopping': 'Shopping list for this week:',
+            'plan.addIngPh': 'Add an ingredient…', 'plan.addIng': '➕ Add',
+            'plan.buyHint': "Add what you need to buy. Once you save, it goes on this week's shopping list.",
+            'plan.toggleIng': 'Switch between "in fridge" and "need to buy"',
+            'plan.removeIng': 'Remove {name}',
         },
         zh: {
             'subtitle': '神经多样性友好的饮食助手',
@@ -370,6 +378,10 @@
             'plan.nothingDeducted': '冰箱里没有需要扣除的食材。',
             'plan.enjoy': '🎉 慢慢吃！{msg}',
             'plan.shopping': '本周购物清单：',
+            'plan.addIngPh': '添加食材……', 'plan.addIng': '➕ 添加',
+            'plan.buyHint': '添加需要买的食材，保存后会自动加入本周购物清单。',
+            'plan.toggleIng': '切换“冰箱里有”和“需要买”',
+            'plan.removeIng': '删除 {name}',
         }
     };
     const LANGS = ['en', 'zh'];
@@ -716,6 +728,8 @@
             const data = await api(`/api/plan?start=${dates[0]}&end=${dates[6]}`);
             weekPlans = {};
             for (const p of data.plans) weekPlans[p.date] = p;
+            // Fridge contents, so typed ingredients can be marked "in fridge"
+            try { fridgeItems = (await api('/api/fridge')).items; } catch (e) { /* planner still works */ }
         } catch (e) {
             console.error(e);
             document.getElementById('week-days').innerHTML = `<div class="small-note">${t('plan.loadErr')}</div>`;
@@ -772,11 +786,22 @@
             `<button class="type-btn ${s.plan_type === pt ? 'active' : ''}" onclick="setPlanType('${pt}')">${t('plan.' + pt)}</button>`
         ).join('');
 
+        // Ingredients: editable for Cook / Buy & Cook. "Need to buy" items feed the shopping list.
         let ingHtml = '';
-        if (s.plan_type !== 'eat_out' && s.ingredients.length) {
-            ingHtml = `<div class="small-note" style="margin-top:12px"><b>${t('plan.ingredients')}</b></div>` + s.ingredients.map(i =>
-                `<div class="ing-row">${i.have ? '✅' : '🛒'} ${esc(i.name)} <span class="small-note" style="margin:0">${i.have ? t('plan.inFridge') : t('plan.toBuy')}</span></div>`
+        if (s.plan_type !== 'eat_out') {
+            ingHtml = `<div class="small-note" style="margin-top:12px"><b>${t('plan.ingredients')}</b></div>` + s.ingredients.map((i, k) =>
+                `<div class="ing-row">
+                    <button class="icon-btn" onclick="toggleIngredient(${k})" title="${esc(t('plan.toggleIng'))}" aria-label="${esc(t('plan.toggleIng'))}">${i.have ? '✅' : '🛒'}</button>
+                    <span class="ing-name">${esc(i.name)} <span class="small-note" style="margin:0">${i.have ? t('plan.inFridge') : t('plan.toBuy')}</span></span>
+                    <button class="icon-btn" onclick="removeIngredient(${k})" aria-label="${esc(t('plan.removeIng', {name: i.name}))}">✕</button>
+                </div>`
             ).join('');
+            if (s.plan_type === 'buy_cook' && !s.ingredients.length) ingHtml += `<div class="small-note">${t('plan.buyHint')}</div>`;
+            ingHtml += `<div class="ing-add">
+                <input id="ing-new" class="input-box" placeholder="${esc(t('plan.addIngPh'))}"
+                       onkeydown="if (event.key === 'Enter') { event.preventDefault(); addIngredient(); }">
+                <button class="btn-secondary" onclick="addIngredient()">${t('plan.addIng')}</button>
+            </div>`;
         }
 
         holder.innerHTML = `<div class="plan-editor">
@@ -795,6 +820,40 @@
             </div>
             <div id="pe-msg"></div>
         </div>`;
+    }
+
+    // Fridge match for a typed ingredient: exact name (ignoring case and a plural "s"), not expired.
+    // Exact on purpose: a substring match would count 玉米 (corn) as 米 (rice).
+    function inFridge(name) {
+        const norm = x => String(x).trim().toLowerCase().replace(/([a-z])s$/, '$1');
+        return fridgeItems.some(f => norm(f.name) === norm(name) && f.expiry_status !== 'expired');
+    }
+
+    // Anything to buy means this is a Buy & Cook day
+    function syncPlanType() {
+        if (editorState.plan_type === 'cook' && editorState.ingredients.some(i => !i.have)) editorState.plan_type = 'buy_cook';
+    }
+
+    function addIngredient() {
+        const name = document.getElementById('ing-new').value.trim();
+        if (!name) return;
+        if (!editorState.ingredients.some(i => i.name.toLowerCase() === name.toLowerCase())) {
+            editorState.ingredients.push({ name, have: inFridge(name) });
+            syncPlanType();
+        }
+        renderEditor();
+        document.getElementById('ing-new').focus();
+    }
+
+    function toggleIngredient(k) {
+        editorState.ingredients[k].have = !editorState.ingredients[k].have;
+        syncPlanType();
+        renderEditor();
+    }
+
+    function removeIngredient(k) {
+        editorState.ingredients.splice(k, 1);
+        renderEditor();
     }
 
     function editorMsg(html) {
