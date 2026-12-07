@@ -43,10 +43,11 @@
         .input-box { width: 100%; padding: 12px; border: 2px solid #dfe6e9; border-radius: 10px; font-size: 1rem; box-sizing: border-box; }
         .input-box:focus { border-color: var(--primary); outline: none; }
         
-        .tags-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tags-grid { display: flex; flex-wrap: wrap; gap: 10px 8px; }
+        .tags-grid > label { display: flex; }  /* each chip is its own box, so wrapped rows can't overlap */
         .profile-group-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #636e72; font-weight: bold; margin: 10px 0 6px; }
         .tag-check { display: none; }
-        .tag-label { padding: 6px 12px; background: #f1f2f6; border-radius: 20px; font-size: 0.85rem; cursor: pointer; user-select: none; border: 1px solid transparent; }
+        .tag-label { display: inline-block; line-height: 1.3; padding: 6px 12px; background: #f1f2f6; border-radius: 20px; font-size: 0.85rem; cursor: pointer; user-select: none; border: 1px solid transparent; }
         .tag-check:checked + .tag-label { background: var(--secondary); color: white; border-color: var(--primary); }
         
         .btn-main { width: 100%; background: var(--primary); color: white; padding: 15px; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-top: 20px; }
@@ -91,108 +92,111 @@
         .type-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
         .type-btn { padding: 10px 4px; border: 2px solid transparent; border-radius: 10px; background: white; cursor: pointer; font-size: 0.85rem; }
         .type-btn.active { border-color: var(--primary); color: var(--primary); font-weight: bold; }
+        .lang-bar { display: flex; justify-content: flex-end; margin-bottom: -10px; }
+        .lang-btn { border: 2px solid var(--secondary); background: white; color: var(--primary); border-radius: 14px; padding: 4px 12px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
         .ing-row { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; margin-top: 6px; }
     </style>
 </head>
 <body>
 
 <div class="container">
+    <div class="lang-bar"><button class="lang-btn" id="lang-toggle" onclick="toggleLang()" aria-label="Switch language / 切换语言">中文</button></div>
     <h1>🍱 Vibe Food</h1>
-    <div class="subtitle">ND-Friendly Dining Assistant</div>
+    <div class="subtitle" data-i18n="subtitle">ND-Friendly Dining Assistant</div>
 
     <div style="background: #f8f9fa; padding: 10px; border-radius: 10px; margin-bottom: 20px;">
-        <span class="section-label" style="margin-top:0">👤 My Profile</span>
-        <div class="profile-group-label">⚠️ Allergies (never suggested)</div>
+        <span class="section-label" style="margin-top:0" data-i18n="profile">👤 My Profile</span>
+        <div class="profile-group-label" data-i18n="grp.allergies">⚠️ Allergies (never suggested)</div>
         <div class="tags-grid">
-            <label><input type="checkbox" class="tag-check profile-allergen" value="gluten"> <span class="tag-label">Gluten</span></label>
-            <label><input type="checkbox" class="tag-check profile-allergen" value="dairy"> <span class="tag-label">Dairy</span></label>
-            <label><input type="checkbox" class="tag-check profile-allergen" value="egg"> <span class="tag-label">Egg</span></label>
-            <label><input type="checkbox" class="tag-check profile-allergen" value="nuts"> <span class="tag-label">Nuts</span></label>
-            <label><input type="checkbox" class="tag-check profile-allergen" value="seafood"> <span class="tag-label">Seafood</span></label>
-            <label><input type="checkbox" class="tag-check profile-allergen" value="soy"> <span class="tag-label">Soy</span></label>
-            <label><input type="checkbox" class="tag-check profile-allergen" value="sesame"> <span class="tag-label">Sesame</span></label>
+            <label><input type="checkbox" class="tag-check profile-allergen" value="gluten"> <span class="tag-label" data-i18n="tag.gluten">Gluten</span></label>
+            <label><input type="checkbox" class="tag-check profile-allergen" value="dairy"> <span class="tag-label" data-i18n="tag.dairy">Dairy</span></label>
+            <label><input type="checkbox" class="tag-check profile-allergen" value="egg"> <span class="tag-label" data-i18n="tag.egg">Egg</span></label>
+            <label><input type="checkbox" class="tag-check profile-allergen" value="nuts"> <span class="tag-label" data-i18n="tag.nuts">Nuts</span></label>
+            <label><input type="checkbox" class="tag-check profile-allergen" value="seafood"> <span class="tag-label" data-i18n="tag.seafood">Seafood</span></label>
+            <label><input type="checkbox" class="tag-check profile-allergen" value="soy"> <span class="tag-label" data-i18n="tag.soy">Soy</span></label>
+            <label><input type="checkbox" class="tag-check profile-allergen" value="sesame"> <span class="tag-label" data-i18n="tag.sesame">Sesame</span></label>
         </div>
-        <div class="profile-group-label">🫧 Food sensory & diet (filtered out)</div>
+        <div class="profile-group-label" data-i18n="grp.food">🫧 Food sensory & diet (filtered out)</div>
         <div class="tags-grid">
-            <label><input type="checkbox" class="tag-check profile-food" value="no_spicy"> <span class="tag-label">🚫 Spicy</span></label>
-            <label><input type="checkbox" class="tag-check profile-food" value="texture_slimey"> <span class="tag-label">🚫 Slimy</span></label>
-            <label><input type="checkbox" class="tag-check profile-food" value="texture_mushy"> <span class="tag-label">🚫 Mushy</span></label>
-            <label><input type="checkbox" class="tag-check profile-food" value="texture_gristly"> <span class="tag-label">🚫 Gristly bits</span></label>
-            <label><input type="checkbox" class="tag-check profile-food" value="bone_in"> <span class="tag-label">🚫 Bones in food</span></label>
-            <label><input type="checkbox" class="tag-check profile-food" value="smell_pungent"> <span class="tag-label">🚫 Strong smells</span></label>
-            <label><input type="checkbox" class="tag-check profile-food" value="texture_mixed"> <span class="tag-label">🚫 Mixed textures</span></label>
-            <label><input type="checkbox" class="tag-check profile-food" value="sauce_heavy"> <span class="tag-label">🚫 Wet & saucy</span></label>
-            <label><input type="checkbox" class="tag-check profile-food" value="hidden_ingredients"> <span class="tag-label">🚫 Can't see what's in it</span></label>
-            <label><input type="checkbox" class="tag-check profile-food" value="raw_or_undercooked"> <span class="tag-label">🚫 Raw meat/egg</span></label>
-            <label><input type="checkbox" class="tag-check profile-food" value="pro_inflammatory"> <span class="tag-label">🚫 Inflammatory (fried/processed)</span></label>
-            <label><input type="checkbox" class="tag-check profile-food" value="need_crunch"> <span class="tag-label">✨ Need crunch</span></label>
-            <label><input type="checkbox" class="tag-check profile-food" value="low_effort_only"> <span class="tag-label">🧠 Easy cooking only</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="no_spicy"> <span class="tag-label" data-i18n="tag.no_spicy">🚫 Spicy</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="texture_slimey"> <span class="tag-label" data-i18n="tag.texture_slimey">🚫 Slimy</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="texture_mushy"> <span class="tag-label" data-i18n="tag.texture_mushy">🚫 Mushy</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="texture_gristly"> <span class="tag-label" data-i18n="tag.texture_gristly">🚫 Gristly bits</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="bone_in"> <span class="tag-label" data-i18n="tag.bone_in">🚫 Bones in food</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="smell_pungent"> <span class="tag-label" data-i18n="tag.smell_pungent">🚫 Strong smells</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="texture_mixed"> <span class="tag-label" data-i18n="tag.texture_mixed">🚫 Mixed textures</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="sauce_heavy"> <span class="tag-label" data-i18n="tag.sauce_heavy">🚫 Wet & saucy</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="hidden_ingredients"> <span class="tag-label" data-i18n="tag.hidden_ingredients">🚫 Can't see what's in it</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="raw_or_undercooked"> <span class="tag-label" data-i18n="tag.raw_or_undercooked">🚫 Raw meat/egg</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="pro_inflammatory"> <span class="tag-label" data-i18n="tag.pro_inflammatory">🚫 Inflammatory (fried/processed)</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="need_crunch"> <span class="tag-label" data-i18n="tag.need_crunch">✨ Need crunch</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="low_effort_only"> <span class="tag-label" data-i18n="tag.low_effort_only">🧠 Easy cooking only</span></label>
         </div>
-        <div class="profile-group-label">🗺️ Eating out</div>
+        <div class="profile-group-label" data-i18n="grp.out">🗺️ Eating out</div>
         <div class="tags-grid">
-            <label><input type="checkbox" class="tag-check profile-check" value="Loud Noises"> <span class="tag-label">🚫 Loud Places</span></label>
-            <label><input type="checkbox" class="tag-check profile-check" value="Crowds"> <span class="tag-label">🚫 Crowds</span></label>
+            <label><input type="checkbox" class="tag-check profile-check" value="Loud Noises"> <span class="tag-label" data-i18n="tag.loud_noises">🚫 Loud Places</span></label>
+            <label><input type="checkbox" class="tag-check profile-check" value="Crowds"> <span class="tag-label" data-i18n="tag.crowds">🚫 Crowds</span></label>
         </div>
     </div>
 
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('cook')">🏠 Cook</button>
-        <button class="tab-btn" onclick="switchTab('out')">🗺️ Eat Out</button>
-        <button class="tab-btn" onclick="switchTab('fridge')">🧊 Fridge</button>
-        <button class="tab-btn" onclick="switchTab('plan')">📅 Plan</button>
+        <button class="tab-btn active" onclick="switchTab('cook')" data-i18n="tab.cook">🏠 Cook</button>
+        <button class="tab-btn" onclick="switchTab('out')" data-i18n="tab.out">🗺️ Eat Out</button>
+        <button class="tab-btn" onclick="switchTab('fridge')" data-i18n="tab.fridge">🧊 Fridge</button>
+        <button class="tab-btn" onclick="switchTab('plan')" data-i18n="tab.plan">📅 Plan</button>
     </div>
 
     <div id="panel-cook" class="panel active">
-        <span class="section-label">What's your vibe right now?</span>
-        <input type="text" id="recipe-query" class="input-box" placeholder="e.g. I need something warm and soft...">
+        <span class="section-label" data-i18n="cook.label">What's your vibe right now?</span>
+        <input type="text" id="recipe-query" class="input-box" placeholder="e.g. I need something warm and soft..." data-i18n-ph="cook.ph">
         <label style="display:flex; align-items:center; gap:8px; margin-top:12px; font-size:0.9rem; cursor:pointer;">
-            <input type="checkbox" id="use-fridge-toggle"> 🧊 Prioritise what's in my fridge
+            <input type="checkbox" id="use-fridge-toggle"> <span data-i18n="cook.useFridge">🧊 Prioritise what's in my fridge</span>
         </label>
         <label style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:0.9rem; cursor:pointer;">
-            <input type="checkbox" id="fridge-only-toggle"> 🔒 Only what I can cook right now
+            <input type="checkbox" id="fridge-only-toggle"> <span data-i18n="cook.fridgeOnly">🔒 Only what I can cook right now</span>
         </label>
-        <button class="btn-main" onclick="getRecipe()">🎲 Recommend Recipe</button>
+        <button class="btn-main" onclick="getRecipe()" data-i18n="cook.btn">🎲 Recommend Recipe</button>
     </div>
 
     <div id="panel-out" class="panel">
-        <span class="section-label">What are you craving?</span>
-        <input type="text" id="restaurant-query" class="input-box" placeholder="e.g. Quiet sushi place...">
+        <span class="section-label" data-i18n="out.label">What are you craving?</span>
+        <input type="text" id="restaurant-query" class="input-box" placeholder="e.g. Quiet sushi place..." data-i18n-ph="out.ph">
         
         <div style="margin-top: 15px; font-size: 0.9rem; color: #666;">
-            📍 Location: <span id="loc-status">Waiting for permission...</span>
+            <span data-i18n="out.location">📍 Location:</span> <span id="loc-status" data-i18n="loc.waiting">Waiting for permission...</span>
         </div>
         
-        <button class="btn-main" onclick="getRestaurant()">🔍 Find Nearby Places</button>
+        <button class="btn-main" onclick="getRestaurant()" data-i18n="out.btn">🔍 Find Nearby Places</button>
     </div>
 
     <div id="panel-fridge" class="panel">
-        <span class="section-label">➕ Add an item</span>
-        <input type="text" id="f-name" class="input-box" placeholder="Item name (only this is required)">
+        <span class="section-label" data-i18n="fridge.add">➕ Add an item</span>
+        <input type="text" id="f-name" class="input-box" placeholder="Item name (only this is required)" data-i18n-ph="fridge.namePh">
         <div class="row2">
-            <input type="number" id="f-qty" class="input-box" value="1" min="0" step="0.5" placeholder="Qty">
-            <input type="text" id="f-unit" class="input-box" placeholder="Unit (pcs, g…)">
+            <input type="number" id="f-qty" class="input-box" value="1" min="0" step="0.5" placeholder="Qty" data-i18n-ph="fridge.qtyPh">
+            <input type="text" id="f-unit" class="input-box" placeholder="Unit (pcs, g…)" data-i18n-ph="fridge.unitPh">
         </div>
         <div class="row2">
             <select id="f-cat" class="input-box">
-                <option value="produce">🥬 Produce</option>
-                <option value="dairy">🥚 Dairy & Eggs</option>
-                <option value="meat">🍗 Meat & Fish</option>
-                <option value="protein">🫘 Plant Protein (tofu, beans…)</option>
-                <option value="pantry">🥫 Pantry</option>
-                <option value="frozen">🧊 Frozen</option>
-                <option value="other" selected>📦 Other</option>
+                <option value="produce" data-i18n="cat.produce">🥬 Produce</option>
+                <option value="dairy" data-i18n="cat.dairy">🥚 Dairy & Eggs</option>
+                <option value="meat" data-i18n="cat.meat">🍗 Meat & Fish</option>
+                <option value="protein" data-i18n="cat.proteinLong">🫘 Plant Protein (tofu, beans…)</option>
+                <option value="pantry" data-i18n="cat.pantry">🥫 Pantry</option>
+                <option value="frozen" data-i18n="cat.frozen">🧊 Frozen</option>
+                <option value="other" selected data-i18n="cat.other">📦 Other</option>
             </select>
-            <input type="date" id="f-exp" class="input-box" title="Expiry date (optional)">
+            <input type="date" id="f-exp" class="input-box" title="Expiry date (optional)" data-i18n-title="fridge.expTitle">
         </div>
-        <button class="btn-main" onclick="addFridgeItem()">Add to Fridge</button>
+        <button class="btn-main" onclick="addFridgeItem()" data-i18n="fridge.btn">Add to Fridge</button>
         <div id="fridge-content"></div>
     </div>
 
     <div id="panel-plan" class="panel">
         <div class="week-nav">
-            <button onclick="changeWeek(-1)" aria-label="Previous week">◀</button>
+            <button onclick="changeWeek(-1)" aria-label="Previous week" data-i18n-aria="plan.prev">◀</button>
             <b id="week-label"></b>
-            <button onclick="changeWeek(1)" aria-label="Next week">▶</button>
+            <button onclick="changeWeek(1)" aria-label="Next week" data-i18n-aria="plan.next">▶</button>
         </div>
         <div id="week-days"></div>
         <div id="plan-editor-holder"></div>
@@ -217,6 +221,189 @@
     // talks to itself); fall back to localhost:8000 when opened as a local file.
     const BACKEND_URL = location.protocol.startsWith('http') ? location.origin : "http://localhost:8000";
 
+    // ==========================================
+    // 🌐 LANGUAGE (English / 中文) — UI text only; saved in localStorage
+    // ==========================================
+    const I18N = {
+        en: {
+            'subtitle': 'ND-Friendly Dining Assistant',
+            'profile': '👤 My Profile',
+            'grp.allergies': '⚠️ Allergies (never suggested)',
+            'grp.food': '🫧 Food sensory & diet (filtered out)',
+            'grp.out': '🗺️ Eating out',
+            'tag.gluten': 'Gluten', 'tag.dairy': 'Dairy', 'tag.egg': 'Egg', 'tag.nuts': 'Nuts',
+            'tag.seafood': 'Seafood', 'tag.soy': 'Soy', 'tag.sesame': 'Sesame',
+            'tag.no_spicy': '🚫 Spicy', 'tag.texture_slimey': '🚫 Slimy', 'tag.texture_mushy': '🚫 Mushy',
+            'tag.texture_gristly': '🚫 Gristly bits', 'tag.bone_in': '🚫 Bones in food',
+            'tag.smell_pungent': '🚫 Strong smells', 'tag.texture_mixed': '🚫 Mixed textures',
+            'tag.sauce_heavy': '🚫 Wet & saucy', 'tag.hidden_ingredients': "🚫 Can't see what's in it",
+            'tag.raw_or_undercooked': '🚫 Raw meat/egg', 'tag.pro_inflammatory': '🚫 Inflammatory (fried/processed)',
+            'tag.need_crunch': '✨ Need crunch', 'tag.low_effort_only': '🧠 Easy cooking only',
+            'tag.loud_noises': '🚫 Loud Places', 'tag.crowds': '🚫 Crowds',
+            'tab.cook': '🏠 Cook', 'tab.out': '🗺️ Eat Out', 'tab.fridge': '🧊 Fridge', 'tab.plan': '📅 Plan',
+            'cook.label': "What's your vibe right now?",
+            'cook.ph': 'e.g. I need something warm and soft...',
+            'cook.useFridge': "🧊 Prioritise what's in my fridge",
+            'cook.fridgeOnly': '🔒 Only what I can cook right now',
+            'cook.btn': '🎲 Recommend Recipe',
+            'cook.defaultQuery': 'Surprise me with safe food',
+            'cook.loading': 'Finding the perfect recipe...',
+            'cook.tip': 'Tip:',
+            'cook.another': '🔄 Another option · {i} of {n}',
+            'cook.onlyOne': 'ℹ️ This is the only dish that fits right now. Add a few ingredients or loosen a filter for more options.',
+            'out.label': 'What are you craving?',
+            'out.ph': 'e.g. Quiet sushi place...',
+            'out.location': '📍 Location:',
+            'out.btn': '🔍 Find Nearby Places',
+            'out.defaultQuery': 'Quiet restaurant',
+            'out.loading': 'Scanning nearby places on Google Maps...',
+            'out.needLoc': 'Need location access!',
+            'loc.waiting': 'Waiting for permission...', 'loc.unsupported': 'GPS not supported',
+            'loc.locating': 'Locating...', 'loc.ok': '✅ Detected', 'loc.denied': '❌ Denied (Using Mock Location)',
+            'res.loading': 'Loading...', 'res.thinking': '🤔 AI Thinking...', 'res.note': '⚠️ Note: ',
+            'res.connErr': 'Connection Error',
+            'res.connErrBody': 'Failed to connect to backend. Please check if the server is running.',
+            'fridge.add': '➕ Add an item',
+            'fridge.namePh': 'Item name (only this is required)',
+            'fridge.qtyPh': 'Qty', 'fridge.unitPh': 'Unit (pcs, g…)',
+            'fridge.expTitle': 'Expiry date (optional)',
+            'fridge.btn': 'Add to Fridge',
+            'fridge.loadErr': '⚠️ Could not load the fridge. Is the server running?',
+            'fridge.empty': 'Your fridge list is empty. Add your first item above 🌱',
+            'fridge.useSoon': 'Use these soon:',
+            'fridge.suggest': '✨ Suggest a recipe with these',
+            'fridge.suggestQuery': 'Help me use up my ingredients that expire soon',
+            'fridge.remove': 'Remove {name}',
+            'exp.on': 'expires {date}', 'exp.expired': 'expired', 'exp.today': 'expires today',
+            'exp.in1': 'expires in 1 day', 'exp.inN': 'expires in {n} days',
+            'cat.produce': '🥬 Produce', 'cat.dairy': '🥚 Dairy & Eggs', 'cat.meat': '🍗 Meat & Fish',
+            'cat.protein': '🫘 Plant Protein', 'cat.proteinLong': '🫘 Plant Protein (tofu, beans…)',
+            'cat.pantry': '🥫 Pantry', 'cat.frozen': '🧊 Frozen', 'cat.other': '📦 Other',
+            'plan.prev': 'Previous week', 'plan.next': 'Next week',
+            'plan.eat_out': '🍽️ Eat Out', 'plan.cook': '🍳 Cook', 'plan.buy_cook': '🛒 Buy & Cook',
+            'plan.loadErr': '⚠️ Could not load plans. Is the server running?',
+            'plan.tap': '＋ tap to plan',
+            'plan.ingredients': 'Ingredients', 'plan.inFridge': '(in fridge)', 'plan.toBuy': '(need to buy)',
+            'plan.for': 'Plan for {date}',
+            'plan.wherePh': 'Where to? (optional)', 'plan.whatPh': 'What are you having? (optional)',
+            'plan.notesPh': 'Notes (optional)',
+            'plan.suggest': '✨ Suggest for me (prioritises my fridge)',
+            'plan.save': '💾 Save Plan', 'plan.eaten': '✅ Mark as eaten', 'plan.remove': '🗑 Remove',
+            'plan.thinking': '🤔 Thinking of something gentle and tasty…',
+            'plan.suggested': '✨ Suggested: <b>{title}</b>. Tweak anything, then Save.',
+            'plan.suggestErr': '⚠️ Suggestion failed. You can still fill the plan in yourself.',
+            'plan.saved': '💾 Saved!', 'plan.saveErr': '⚠️ Could not save. Is the server running?',
+            'plan.deducted': 'Deducted from fridge: {items}.',
+            'plan.nothingDeducted': 'Nothing needed deducting from the fridge.',
+            'plan.enjoy': '🎉 Enjoy! {msg}',
+            'plan.shopping': 'Shopping list for this week:',
+        },
+        zh: {
+            'subtitle': '神经多样性友好的饮食助手',
+            'profile': '👤 我的档案',
+            'grp.allergies': '⚠️ 过敏原（绝不推荐）',
+            'grp.food': '🫧 食物感官与饮食（会被过滤）',
+            'grp.out': '🗺️ 外出就餐',
+            'tag.gluten': '麸质', 'tag.dairy': '乳制品', 'tag.egg': '鸡蛋', 'tag.nuts': '坚果',
+            'tag.seafood': '海鲜', 'tag.soy': '大豆', 'tag.sesame': '芝麻',
+            'tag.no_spicy': '🚫 辣', 'tag.texture_slimey': '🚫 黏滑', 'tag.texture_mushy': '🚫 软烂糊状',
+            'tag.texture_gristly': '🚫 筋膜/软骨', 'tag.bone_in': '🚫 带骨头',
+            'tag.smell_pungent': '🚫 气味浓烈', 'tag.texture_mixed': '🚫 口感混杂',
+            'tag.sauce_heavy': '🚫 汤汁多', 'tag.hidden_ingredients': '🚫 看不出用料',
+            'tag.raw_or_undercooked': '🚫 生肉/生蛋', 'tag.pro_inflammatory': '🚫 易致炎（油炸/加工）',
+            'tag.need_crunch': '✨ 想要脆口', 'tag.low_effort_only': '🧠 只要简单做法',
+            'tag.loud_noises': '🚫 吵闹场所', 'tag.crowds': '🚫 人多拥挤',
+            'tab.cook': '🏠 做饭', 'tab.out': '🗺️ 外出吃', 'tab.fridge': '🧊 冰箱', 'tab.plan': '📅 计划',
+            'cook.label': '你现在想吃点什么感觉的？',
+            'cook.ph': '例如：想吃点温热软糯的……',
+            'cook.useFridge': '🧊 优先用冰箱里的食材',
+            'cook.fridgeOnly': '🔒 只推荐现在就能做的',
+            'cook.btn': '🎲 推荐菜谱',
+            'cook.defaultQuery': '给我推荐一道安全的菜',
+            'cook.loading': '正在挑选最合适的菜谱……',
+            'cook.tip': '小贴士：',
+            'cook.another': '🔄 换一个 · 第 {i}/{n} 个',
+            'cook.onlyOne': 'ℹ️ 目前只有这一道菜符合条件。添加几样食材或放宽筛选，就会有更多选择。',
+            'out.label': '你想吃什么？',
+            'out.ph': '例如：安静的寿司店……',
+            'out.location': '📍 位置：',
+            'out.btn': '🔍 查找附近餐厅',
+            'out.defaultQuery': '安静的餐厅',
+            'out.loading': '正在 Google 地图上搜索附近餐厅……',
+            'out.needLoc': '需要位置权限！',
+            'loc.waiting': '等待授权……', 'loc.unsupported': '不支持定位',
+            'loc.locating': '定位中……', 'loc.ok': '✅ 已定位', 'loc.denied': '❌ 被拒绝（使用示例位置）',
+            'res.loading': '加载中……', 'res.thinking': '🤔 AI 思考中……', 'res.note': '⚠️ 注意：',
+            'res.connErr': '连接错误',
+            'res.connErrBody': '无法连接到后端，请检查服务器是否在运行。',
+            'fridge.add': '➕ 添加食材',
+            'fridge.namePh': '名称（仅此项必填）',
+            'fridge.qtyPh': '数量', 'fridge.unitPh': '单位（个、克…）',
+            'fridge.expTitle': '保质期（可选）',
+            'fridge.btn': '放入冰箱',
+            'fridge.loadErr': '⚠️ 无法加载冰箱，服务器在运行吗？',
+            'fridge.empty': '冰箱还是空的，在上方添加第一样食材吧 🌱',
+            'fridge.useSoon': '尽快吃掉：',
+            'fridge.suggest': '✨ 用这些食材推荐菜谱',
+            'fridge.suggestQuery': '帮我用掉快过期的食材',
+            'fridge.remove': '删除 {name}',
+            'exp.on': '{date} 过期', 'exp.expired': '已过期', 'exp.today': '今天过期',
+            'exp.in1': '1 天后过期', 'exp.inN': '{n} 天后过期',
+            'cat.produce': '🥬 蔬果', 'cat.dairy': '🥚 奶制品和蛋', 'cat.meat': '🍗 肉类和鱼',
+            'cat.protein': '🫘 植物蛋白', 'cat.proteinLong': '🫘 植物蛋白（豆腐、豆类…）',
+            'cat.pantry': '🥫 干货调料', 'cat.frozen': '🧊 冷冻', 'cat.other': '📦 其他',
+            'plan.prev': '上一周', 'plan.next': '下一周',
+            'plan.eat_out': '🍽️ 外出吃', 'plan.cook': '🍳 做饭', 'plan.buy_cook': '🛒 买菜做饭',
+            'plan.loadErr': '⚠️ 无法加载计划，服务器在运行吗？',
+            'plan.tap': '＋ 点击安排',
+            'plan.ingredients': '食材', 'plan.inFridge': '（冰箱里有）', 'plan.toBuy': '（需要买）',
+            'plan.for': '{date} 的计划',
+            'plan.wherePh': '去哪里吃？（可选）', 'plan.whatPh': '吃什么？（可选）',
+            'plan.notesPh': '备注（可选）',
+            'plan.suggest': '✨ 帮我推荐（优先用冰箱食材）',
+            'plan.save': '💾 保存计划', 'plan.eaten': '✅ 已吃完', 'plan.remove': '🗑 删除',
+            'plan.thinking': '🤔 正在想一道温和又好吃的菜……',
+            'plan.suggested': '✨ 推荐：<b>{title}</b>。可以随意修改，然后保存。',
+            'plan.suggestErr': '⚠️ 推荐失败，你仍然可以自己填写计划。',
+            'plan.saved': '💾 已保存！', 'plan.saveErr': '⚠️ 保存失败，服务器在运行吗？',
+            'plan.deducted': '已从冰箱扣除：{items}。',
+            'plan.nothingDeducted': '冰箱里没有需要扣除的食材。',
+            'plan.enjoy': '🎉 慢慢吃！{msg}',
+            'plan.shopping': '本周购物清单：',
+        }
+    };
+    const LANGS = ['en', 'zh'];
+    let lang = LANGS.includes(localStorage.getItem('vibe_lang')) ? localStorage.getItem('vibe_lang')
+             : (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+
+    function t(key, vars = {}) {
+        let s = (I18N[lang] && I18N[lang][key]) ?? I18N.en[key] ?? key;
+        for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
+        return s;
+    }
+
+    function dateLocale() { return lang === 'zh' ? 'zh-CN' : undefined; }
+
+    function applyLang() {
+        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+        document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+        document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
+        document.querySelectorAll('[data-i18n-title]').forEach(el => el.title = t(el.dataset.i18nTitle));
+        document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+        // The toggle shows the language you can switch TO
+        document.getElementById('lang-toggle').textContent = lang === 'zh' ? 'EN' : '中文';
+    }
+
+    function toggleLang() {
+        lang = lang === 'zh' ? 'en' : 'zh';
+        localStorage.setItem('vibe_lang', lang);
+        applyLang();
+        // Re-render whatever dynamic views are showing
+        if (recipeShowing) renderRecipeOption();
+        if (document.getElementById('panel-fridge').classList.contains('active')) renderFridge();
+        if (document.getElementById('panel-plan').classList.contains('active')) { renderWeek(); renderEditor(); renderShoppingList(); }
+    }
+
     let userLocation = null;
 
     /**
@@ -238,18 +425,19 @@
      */
     function initLocation() {
         const status = document.getElementById('loc-status');
+        const setStatus = key => { status.dataset.i18n = key; status.textContent = t(key); };
         if (!navigator.geolocation) {
-            status.innerText = "GPS not supported";
+            setStatus('loc.unsupported');
             return;
         }
-        status.innerText = "Locating...";
+        setStatus('loc.locating');
         navigator.geolocation.getCurrentPosition(
             (pos) => {
                 userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                status.innerText = "✅ Detected";
+                setStatus('loc.ok');
             },
             (err) => {
-                status.innerText = "❌ Denied (Using Mock Location)";
+                setStatus('loc.denied');
                 // Fallback mock location (e.g., New York City) for demo purposes
                 userLocation = { lat: 40.7128, lng: -74.0060 };
             }
@@ -273,8 +461,8 @@
      * API Call: Fetch Recipe Recommendation
      */
     async function getRecipe() {
-        showLoading("Finding the perfect recipe...");
-        const query = document.getElementById('recipe-query').value || "Surprise me with safe food";
+        showLoading(t('cook.loading'));
+        const query = document.getElementById('recipe-query').value || t('cook.defaultQuery');
         
         try {
             // Using template literals to inject BACKEND_URL
@@ -285,13 +473,17 @@
                     mood_keyword: query,
                     profile: getProfile(),
                     use_fridge: document.getElementById('use-fridge-toggle').checked,
-                    fridge_only: document.getElementById('fridge-only-toggle').checked
+                    fridge_only: document.getElementById('fridge-only-toggle').checked,
+                    lang
                 })
             });
             const data = await res.json();
             const result = parseResult(data.result);
-
-            showResult(result.dish, result.reason + "<br>💡 <b>Tip:</b> " + result.cooking_tip);
+            if (result.parse_error) { showResult('🤔', esc(result.raw_response)); return; }
+            // Up to 3 ranked picks: show one at a time, "Another option" steps through them
+            recipeOptions = [result, ...(result.alternatives || [])];
+            recipeIdx = 0;
+            renderRecipeOption();
         } catch (e) { showError(e); }
     }
 
@@ -299,10 +491,10 @@
      * API Call: Fetch Restaurant Recommendation
      */
     async function getRestaurant() {
-        if(!userLocation) { alert("Need location access!"); return; }
-        showLoading("Scanning nearby places on Google Maps...");
+        if(!userLocation) { alert(t('out.needLoc')); return; }
+        showLoading(t('out.loading'));
         
-        const query = document.getElementById('restaurant-query').value || "Quiet restaurant";
+        const query = document.getElementById('restaurant-query').value || t('out.defaultQuery');
         
         try {
             // Using template literals to inject BACKEND_URL
@@ -312,15 +504,35 @@
                 body: JSON.stringify({
                     mood_keyword: query,
                     location: userLocation,
-                    profile: getProfile()
+                    profile: getProfile(),
+                    lang
                 })
             });
             const data = await res.json();
             const result = parseResult(data.result);
             
-            let content = `${result.address} <br>⭐ ${result.rating || 'N/A'}<br><br>${result.reason}`;
+            // Error/fallback results have no address or rating — show just the reason then
+            let content = result.address
+                ? `${result.address} <br>⭐ ${result.rating || 'N/A'}<br><br>${result.reason}`
+                : result.reason;
             showResult(result.name, content, result.warning);
         } catch (e) { showError(e); }
+    }
+
+    let recipeOptions = [], recipeIdx = 0, recipeShowing = false;
+
+    function renderRecipeOption() {
+        const r = recipeOptions[recipeIdx], n = recipeOptions.length;
+        let body = esc(r.reason) + "<br>💡 <b>" + t('cook.tip') + "</b> " + esc(r.cooking_tip);
+        if (n > 1) body += `<button class="btn-secondary" onclick="nextRecipeOption()">${t('cook.another', {i: recipeIdx + 1, n})}</button>`;
+        else if (r.reason) body += `<div class="small-note">${t('cook.onlyOne')}</div>`;
+        showResult(r.dish, body);
+        recipeShowing = true;
+    }
+
+    function nextRecipeOption() {
+        recipeIdx = (recipeIdx + 1) % recipeOptions.length;
+        renderRecipeOption();
     }
 
     // --- Utility Functions ---
@@ -340,8 +552,9 @@
     }
     
     function showLoading(msg) {
+        recipeShowing = false;
         document.getElementById('result-area').style.display = 'block';
-        document.getElementById('res-title').innerText = "🤔 AI Thinking...";
+        document.getElementById('res-title').innerText = t('res.thinking');
         document.getElementById('res-body').innerText = msg;
         document.getElementById('res-warn').innerText = "";
     }
@@ -349,13 +562,13 @@
     function showResult(title, body, warn="") {
         document.getElementById('res-title').innerText = title;
         document.getElementById('res-body').innerHTML = body;
-        document.getElementById('res-warn').innerText = warn ? "⚠️ Note: " + warn : "";
+        document.getElementById('res-warn').innerText = warn ? t('res.note') + warn : "";
     }
     
     function showError(e) {
         console.error(e);
-        document.getElementById('res-title').innerText = "Connection Error";
-        document.getElementById('res-body').innerText = "Failed to connect to backend. Please check if the server is running.";
+        document.getElementById('res-title').innerText = t('res.connErr');
+        document.getElementById('res-body').innerText = t('res.connErrBody');
     }
 
     // ==========================================
@@ -383,7 +596,7 @@
     // ==========================================
 
     let fridgeItems = [];
-    const CATEGORIES = { produce: '🥬 Produce', dairy: '🥚 Dairy & Eggs', meat: '🍗 Meat & Fish', protein: '🫘 Plant Protein', pantry: '🥫 Pantry', frozen: '🧊 Frozen', other: '📦 Other' };
+    const CATEGORIES = ['produce', 'dairy', 'meat', 'protein', 'pantry', 'frozen', 'other'];
 
     async function loadFridge() {
         const box = document.getElementById('fridge-content');
@@ -393,7 +606,7 @@
             renderFridge();
         } catch (e) {
             console.error(e);
-            box.innerHTML = '<div class="small-note">⚠️ Could not load the fridge. Is the server running?</div>';
+            box.innerHTML = `<div class="small-note">${t('fridge.loadErr')}</div>`;
         }
     }
 
@@ -423,26 +636,27 @@
     function expiryChip(item) {
         if (!item.expiry_date) return '';
         const days = Math.round((new Date(item.expiry_date) - new Date(todayIso())) / 86400000);
-        let cls = 'chip-ok', txt = `expires ${item.expiry_date}`;
-        if (days < 0) { cls = 'chip-expired'; txt = 'expired'; }
-        else if (days === 0) { cls = 'chip-soon'; txt = 'expires today'; }
-        else if (days <= 3) { cls = 'chip-soon'; txt = `expires in ${days} day${days > 1 ? 's' : ''}`; }
+        let cls = 'chip-ok', txt = t('exp.on', {date: item.expiry_date});
+        if (days < 0) { cls = 'chip-expired'; txt = t('exp.expired'); }
+        else if (days === 0) { cls = 'chip-soon'; txt = t('exp.today'); }
+        else if (days <= 3) { cls = 'chip-soon'; txt = days === 1 ? t('exp.in1') : t('exp.inN', {n: days}); }
         return `<span class="chip ${cls}">${txt}</span>`;
     }
 
     function renderFridge() {
         const box = document.getElementById('fridge-content');
         if (!fridgeItems.length) {
-            box.innerHTML = '<div class="small-note">Your fridge list is empty. Add your first item above 🌱</div>';
+            box.innerHTML = `<div class="small-note">${t('fridge.empty')}</div>`;
             return;
         }
         let html = '';
         const urgent = fridgeItems.filter(i => i.expiry_status !== 'ok');
         if (urgent.length) {
-            html += `<div class="expiring-box">⏰ <b>Use these soon:</b> ${urgent.map(i => esc(i.name)).join(', ')}
-                <button class="btn-secondary" onclick="suggestFromFridge()">✨ Suggest a recipe with these</button></div>`;
+            html += `<div class="expiring-box">⏰ <b>${t('fridge.useSoon')}</b> ${urgent.map(i => esc(i.name)).join(', ')}
+                <button class="btn-secondary" onclick="suggestFromFridge()">${t('fridge.suggest')}</button></div>`;
         }
-        for (const [cat, label] of Object.entries(CATEGORIES)) {
+        for (const cat of CATEGORIES) {
+            const label = t('cat.' + cat);
             const items = fridgeItems.filter(i => (i.category || 'other') === cat);
             if (!items.length) continue;
             html += `<div class="cat-header">${label}</div>`;
@@ -452,7 +666,7 @@
                     <span class="fi-name">${esc(i.name)}</span>
                     <span class="fi-qty">× ${qty}</span>
                     ${expiryChip(i)}
-                    <button class="icon-btn" onclick="deleteFridgeItem(${i.id})" aria-label="Remove ${esc(i.name)}">✕</button>
+                    <button class="icon-btn" onclick="deleteFridgeItem(${i.id})" aria-label="${esc(t('fridge.remove', {name: i.name}))}">✕</button>
                 </div>`;
             }
         }
@@ -462,7 +676,7 @@
     function suggestFromFridge() {
         switchTab('cook');
         document.getElementById('use-fridge-toggle').checked = true;
-        document.getElementById('recipe-query').value = 'Help me use up my ingredients that expire soon';
+        document.getElementById('recipe-query').value = t('fridge.suggestQuery');
         getRecipe();
     }
 
@@ -474,7 +688,7 @@
     let weekPlans = {};        // date -> plan
     let editingDate = null;
     let editorState = null;
-    const PLAN_TYPES = { eat_out: '🍽️ Eat Out', cook: '🍳 Cook', buy_cook: '🛒 Buy & Cook' };
+    const PLAN_TYPES = ['eat_out', 'cook', 'buy_cook'];
 
     function weekDates() {
         const now = new Date(); now.setHours(0, 0, 0, 0);
@@ -487,7 +701,7 @@
     }
 
     function prettyDate(iso) {
-        return new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+        return new Date(iso + 'T12:00:00').toLocaleDateString(dateLocale(), { weekday: 'short', month: 'short', day: 'numeric' });
     }
 
     function changeWeek(dir) {
@@ -504,7 +718,7 @@
             for (const p of data.plans) weekPlans[p.date] = p;
         } catch (e) {
             console.error(e);
-            document.getElementById('week-days').innerHTML = '<div class="small-note">⚠️ Could not load plans. Is the server running?</div>';
+            document.getElementById('week-days').innerHTML = `<div class="small-note">${t('plan.loadErr')}</div>`;
             return;
         }
         renderWeek();
@@ -523,8 +737,8 @@
             if (d === editingDate) classes.push('selected');
             if (p && p.status === 'done') classes.push('done');
             const label = p
-                ? `${p.status === 'done' ? '✅ ' : ''}${PLAN_TYPES[p.plan_type] || ''}${p.title ? ' — <b>' + esc(p.title) + '</b>' : ''}`
-                : '<span class="dc-empty">＋ tap to plan</span>';
+                ? `${p.status === 'done' ? '✅ ' : ''}${PLAN_TYPES.includes(p.plan_type) ? t('plan.' + p.plan_type) : ''}${p.title ? ' — <b>' + esc(p.title) + '</b>' : ''}`
+                : `<span class="dc-empty">${t('plan.tap')}</span>`;
             html += `<div class="${classes.join(' ')}" onclick="openDay('${d}')">
                 <span class="dc-date">${prettyDate(d)}</span>
                 <span class="dc-plan">${label}</span>
@@ -554,30 +768,30 @@
         const existing = weekPlans[editingDate];
         const s = editorState;
 
-        const typeBtns = Object.entries(PLAN_TYPES).map(([t, label]) =>
-            `<button class="type-btn ${s.plan_type === t ? 'active' : ''}" onclick="setPlanType('${t}')">${label}</button>`
+        const typeBtns = PLAN_TYPES.map(pt =>
+            `<button class="type-btn ${s.plan_type === pt ? 'active' : ''}" onclick="setPlanType('${pt}')">${t('plan.' + pt)}</button>`
         ).join('');
 
         let ingHtml = '';
         if (s.plan_type !== 'eat_out' && s.ingredients.length) {
-            ingHtml = '<div class="small-note" style="margin-top:12px"><b>Ingredients</b></div>' + s.ingredients.map(i =>
-                `<div class="ing-row">${i.have ? '✅' : '🛒'} ${esc(i.name)} <span class="small-note" style="margin:0">${i.have ? '(in fridge)' : '(need to buy)'}</span></div>`
+            ingHtml = `<div class="small-note" style="margin-top:12px"><b>${t('plan.ingredients')}</b></div>` + s.ingredients.map(i =>
+                `<div class="ing-row">${i.have ? '✅' : '🛒'} ${esc(i.name)} <span class="small-note" style="margin:0">${i.have ? t('plan.inFridge') : t('plan.toBuy')}</span></div>`
             ).join('');
         }
 
         holder.innerHTML = `<div class="plan-editor">
-            <b>Plan for ${prettyDate(editingDate)}</b>
+            <b>${t('plan.for', {date: prettyDate(editingDate)})}</b>
             <div class="type-btns">${typeBtns}</div>
-            <input class="input-box" style="margin-top:10px" placeholder="${s.plan_type === 'eat_out' ? 'Where to? (optional)' : 'What are you having? (optional)'}"
+            <input class="input-box" style="margin-top:10px" placeholder="${s.plan_type === 'eat_out' ? t('plan.wherePh') : t('plan.whatPh')}"
                    value="${esc(s.title)}" oninput="editorState.title = this.value">
-            <input class="input-box" style="margin-top:8px" placeholder="Notes (optional)"
+            <input class="input-box" style="margin-top:8px" placeholder="${t('plan.notesPh')}"
                    value="${esc(s.notes)}" oninput="editorState.notes = this.value">
-            ${s.plan_type !== 'eat_out' ? '<button class="btn-secondary" onclick="suggestForDay()">✨ Suggest for me (prioritises my fridge)</button>' : ''}
+            ${s.plan_type !== 'eat_out' ? `<button class="btn-secondary" onclick="suggestForDay()">${t('plan.suggest')}</button>` : ''}
             ${ingHtml}
-            <button class="btn-main" onclick="savePlan()">💾 Save Plan</button>
+            <button class="btn-main" onclick="savePlan()">${t('plan.save')}</button>
             <div class="row2">
-                ${existing && existing.status !== 'done' ? '<button class="btn-secondary" onclick="markEaten()">✅ Mark as eaten</button>' : ''}
-                ${existing ? '<button class="btn-secondary" onclick="removePlan()">🗑 Remove</button>' : ''}
+                ${existing && existing.status !== 'done' ? `<button class="btn-secondary" onclick="markEaten()">${t('plan.eaten')}</button>` : ''}
+                ${existing ? `<button class="btn-secondary" onclick="removePlan()">${t('plan.remove')}</button>` : ''}
             </div>
             <div id="pe-msg"></div>
         </div>`;
@@ -589,18 +803,18 @@
     }
 
     async function suggestForDay() {
-        editorMsg('🤔 Thinking of something gentle and tasty…');
+        editorMsg(t('plan.thinking'));
         try {
-            const s = await api('/api/plan/suggest', 'POST', { date: editingDate, profile: getProfile() });
+            const s = await api('/api/plan/suggest', 'POST', { date: editingDate, profile: getProfile(), lang });
             editorState.plan_type = s.plan_type;
             editorState.title = s.title;
             editorState.notes = s.notes;
             editorState.ingredients = s.ingredients;
             renderEditor();
-            editorMsg(`✨ Suggested: <b>${esc(s.title)}</b>. Tweak anything, then Save.`);
+            editorMsg(t('plan.suggested', {title: esc(s.title)}));
         } catch (e) {
             console.error(e);
-            editorMsg('⚠️ Suggestion failed. You can still fill the plan in yourself.');
+            editorMsg(t('plan.suggestErr'));
         }
     }
 
@@ -608,8 +822,8 @@
         try {
             await api('/api/plan', 'POST', editorState);
             await loadWeek();
-            editorMsg('💾 Saved!');
-        } catch (e) { console.error(e); editorMsg('⚠️ Could not save. Is the server running?'); }
+            editorMsg(t('plan.saved'));
+        } catch (e) { console.error(e); editorMsg(t('plan.saveErr')); }
     }
 
     async function removePlan() {
@@ -626,9 +840,9 @@
             await loadWeek();
             openDay(done.date);
             const consumed = done.consumed && done.consumed.length
-                ? `Deducted from fridge: ${done.consumed.map(esc).join(', ')}.`
-                : 'Nothing needed deducting from the fridge.';
-            editorMsg(`🎉 Enjoy! ${consumed}`);
+                ? t('plan.deducted', {items: done.consumed.map(esc).join(lang === 'zh' ? '、' : ', ')})
+                : t('plan.nothingDeducted');
+            editorMsg(t('plan.enjoy', {msg: consumed}));
         } catch (e) { console.error(e); }
     }
 
@@ -642,7 +856,7 @@
             }
         }
         box.innerHTML = needed.length
-            ? `<div class="expiring-box" style="background:#f1f0fb; border-color:#d6d1f5">🛒 <b>Shopping list for this week:</b><br>${needed.map(esc).join(' · ')}</div>`
+            ? `<div class="expiring-box" style="background:#f1f0fb; border-color:#d6d1f5">🛒 <b>${t('plan.shopping')}</b><br>${needed.map(esc).join(' · ')}</div>`
             : '';
     }
 
@@ -665,6 +879,7 @@
     }
 
     loadProfileFromStorage();
+    applyLang();
 
     // "Only what I can cook right now" implies prioritising the fridge — tie the toggles together
     (function linkFridgeToggles() {

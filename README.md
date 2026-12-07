@@ -16,8 +16,9 @@ Everything runs **on your own machine with your own AI** — there is no shared 
 ### Why it's ND-friendly by design
 
 - **Safety is code, not prompts.** Allergens and sensory triggers are hard-filtered in SQL/Python before the AI ever sees a candidate. A dairy-allergic profile can never be shown a dairy dish, no matter what the model does.
-- **A tagged dish catalog.** You generate a local database (~180 dishes, English + 中文) where every dish is tagged with a sensory taxonomy: slimy / mushy / gristly textures, bone-in, skin-on, food-with-eyes, trypophobia, strong smells, **mixed textures**, **wet & saucy**, **hidden ingredients**, spiciness, and executive-function load (easy/medium/hard to cook).
-- **Low decision cost.** One suggestion at a time, "suggest for me" buttons everywhere, only item names are ever required, no modal dialogs, variety is automatic (nothing repeats within 7 days unless you ask for it).
+- **A tagged dish catalog.** You generate a local database (~180 dishes, English + 中文) where every dish is tagged with a sensory taxonomy: slimy / mushy / gristly textures, bone-in, skin-on, food-with-eyes, trypophobia, strong smells, **mixed textures**, **wet & saucy**, **hidden ingredients**, spiciness, executive-function load (easy/medium/hard to cook), and **meal role** (full meal / side / dessert).
+- **Bilingual.** Switch between English and 中文 with one tap (top-right) — the interface and the AI's replies both follow it.
+- **Low decision cost.** One suggestion at a time (with "🔄 Another option" stepping through the AI's top 3), "suggest for me" buttons everywhere, only item names are ever required, no modal dialogs, variety is automatic (nothing repeats within 7 days unless you ask for it).
 
 ---
 
@@ -45,6 +46,75 @@ Set `AI_PROVIDER` in `.env` (or the environment). The app sends plain-text promp
 | `cli` | Set `AI_CLI_COMMAND` with a `{prompt}` token, e.g. `AI_CLI_COMMAND='gemini -p {prompt}'` or `codex exec {prompt}` | Any other CLI assistant |
 | `none` | Nothing to set up — no LLM is called at all | Instant, free, fully offline: the top database match is returned directly (reasons are templated; needs the dish catalog built) |
 
+Settings are read from `.env` (via `python-dotenv`) **or** the shell environment; a variable already exported in your shell wins over `.env`. So you can switch provider for a single run without editing anything:
+
+```bash
+AI_PROVIDER=claude uvicorn main:app --port 8000
+```
+
+After starting, open **http://localhost:8000/health** — the `provider` field shows which AI the server is actually using.
+
+#### Option A — Gemini API (`gemini`, default)
+
+1. Create a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
+2. In `.env`:
+   ```ini
+   GOOGLE_API_KEY=AIza...
+   # AI_PROVIDER=gemini   ← default, can be omitted
+   ```
+3. The app uses the `gemini-flash-latest` model alias. The free tier has a daily quota; when it runs out you'll see a 429 error (see Troubleshooting).
+
+The same key can also power restaurant search (below).
+
+#### Option B — Claude Code CLI (`claude`)
+
+The app runs `claude -p "<prompt>" --model $CLAUDE_MODEL --output-format text` as a subprocess, so anything that makes `claude -p` work in your terminal makes it work here.
+
+1. Install Claude Code ([docs](https://docs.claude.com/en/docs/claude-code/setup)):
+   ```bash
+   curl -fsSL https://claude.ai/install.sh | bash      # native installer (macOS/Linux)
+   # or: npm install -g @anthropic-ai/claude-code      (Node 18+)
+   ```
+2. Authenticate once — pick one:
+   - **Claude subscription (Pro/Max):** run `claude` in a terminal and follow the browser login, then `/exit`.
+   - **Anthropic API key (pay-per-use):** get a key from [console.anthropic.com](https://console.anthropic.com/) and `export ANTHROPIC_API_KEY=sk-ant-...` in the shell that starts the app (or put it in `.env`).
+3. Check it works non-interactively — this is exactly what the app does:
+   ```bash
+   claude -p "say hi" --model sonnet --output-format text
+   ```
+4. In `.env`:
+   ```ini
+   AI_PROVIDER=claude
+   CLAUDE_MODEL=sonnet     # optional: sonnet (default), haiku (faster/cheaper), opus, or a full model ID
+   ```
+
+`claude` must be on the `PATH` of the process that starts uvicorn. If you installed it somewhere unusual, check with `which claude`. On macOS, `./start_test_claude.command` is a shortcut that starts a Claude-backed instance on port 8001.
+
+#### Option C — any other CLI assistant (`cli`)
+
+Set `AI_CLI_COMMAND` to a command that takes a prompt and prints the answer to stdout. The literal token `{prompt}` is replaced with the prompt (the command is split shell-style, so the prompt is passed as one argument; no shell quoting needed).
+
+| Tool | Install & log in | `.env` |
+|---|---|---|
+| [Gemini CLI](https://github.com/google-gemini/gemini-cli) | `npm install -g @google/gemini-cli`, then run `gemini` once to sign in | `AI_CLI_COMMAND=gemini -p {prompt}` |
+| [OpenAI Codex CLI](https://github.com/openai/codex) | `npm install -g @openai/codex`, then `codex login` | `AI_CLI_COMMAND=codex exec {prompt}` |
+| [Ollama](https://ollama.com) (fully local) | install Ollama, then `ollama pull llama3.2` | `AI_CLI_COMMAND=ollama run llama3.2 {prompt}` |
+
+```ini
+AI_PROVIDER=cli
+AI_CLI_COMMAND=gemini -p {prompt}
+```
+
+Requirements for any CLI: it must run **non-interactively**, exit with code 0, print only the reply to stdout, and finish within **120 seconds**. The app asks for JSON, and small local models sometimes break the format. If suggestions show errors or look garbled, try a larger model. Test your command in a terminal first, e.g. `gemini -p "reply with {\"ok\": true}"`.
+
+#### Option D — no AI (`none`)
+
+```ini
+AI_PROVIDER=none
+```
+
+No key, no CLI. Build the dish catalog first (below) — the app then returns the top-ranked safe dish/venue directly.
+
 ### Enable restaurant search (optional)
 
 The Eat Out tab needs a `GOOGLE_API_KEY` with the **Places API (New)** — the *legacy* Places API is retired for new Google projects:
@@ -60,7 +130,9 @@ Cook / Fridge / Plan work fine without this.
 python3 pipeline_build_db.py
 ```
 
-Generates `vibe_food.db` — ~180 dishes across 12 cuisine batches (Chinese home-style & restaurant, Japanese, Korean, Thai, Vietnamese, Indian, American, Italian, breakfasts, soups/congees, desserts), each fully tagged. It calls your CLI assistant (default `claude`; takes a few minutes). Re-running adds new dishes and keeps existing ones. Without the catalog the app still works — the AI free-styles instead of picking from the vetted pool.
+Generates `vibe_food.db` — ~180 dishes across 12 cuisine batches (Chinese home-style & restaurant, Japanese, Korean, Thai, Vietnamese, Indian, American, Italian, breakfasts, soups/congees, desserts), each fully tagged. It always uses the **Claude Code CLI** (set up as in Option B — the catalog builder ignores `AI_PROVIDER`; `CLAUDE_MODEL` picks the model) and takes a few minutes. You can still run the app itself with any provider afterwards. Re-running adds new dishes and keeps existing ones.
+
+**Upgrading an older catalog:** if your `vibe_food.db` was built before Chinese names and meal roles existed, run `python3 pipeline_build_db.py --backfill-only`. It fills in only the missing fields on existing dishes (and missing entries in `ingredient_aliases.json`) and adds no new dishes. Without the catalog the app still works — the AI free-styles instead of picking from the vetted pool.
 
 ### Run it
 
@@ -74,12 +146,16 @@ Open **http://localhost:8000**. On macOS you can double-click `start_app.command
 
 ## 📖 Using the app
 
+> 🌐 **English / 中文:** tap the **中文** / **EN** button in the top-right corner to switch the interface language. Your choice is saved in the browser. On first visit the app picks Chinese automatically if your browser language is Chinese.
+>
+> The AI follows the same setting: reasons, cooking tips, venue warnings and shopping-list items come back in the chosen language, and dish names show the chosen language first (e.g. 西红柿炒鸡蛋 · Tomato and Egg Stir-fry). Two things stay in English: dishes the catalog has no Chinese name for, and the catalog's dish descriptions used in no-AI (`AI_PROVIDER=none`) mode.
+
 1. **Set your profile once** (top of the page) — it's saved in your browser:
    - **⚠️ Allergies** — gluten, dairy, egg, nuts, seafood, soy, sesame. *Never* suggested.
    - **🫧 Food sensory** — 🚫 spicy / slimy / mushy / gristly bits / bones / strong smells / mixed textures / wet & saucy / "can't see what's in it", plus ✨ need crunch and 🧠 easy-cooking-only.
    - **🗺️ Eating out** — 🚫 loud places, 🚫 crowds (applies to restaurant search).
-2. **🧊 Stock your fridge** — only the name is required; add an expiry date to get "use soon" nudges.
-3. **🏠 Cook** — type a craving (or don't), then optionally: **🧊 Prioritise what's in my fridge** (soft boost — fridge dishes rank higher but shopping is still allowed) or **🔒 Only what I can cook right now** (strict — only dishes fully makeable from your fridge, pantry staples like oil/salt/garlic assumed on hand). Hit recommend.
+2. **🧊 Stock your fridge** — only the name is required, in English or Chinese (鸡蛋, 大米 and 豆腐 match the catalog's egg, rice and tofu); add an expiry date to get "use soon" nudges. Expired items are never counted as available.
+3. **🏠 Cook** — type a craving (or don't), then optionally: **🧊 Prioritise what's in my fridge** (soft boost — fridge dishes rank higher but shopping is still allowed) or **🔒 Only what I can cook right now** (strict — only dishes fully makeable from your fridge, pantry staples like oil/salt/garlic assumed on hand). Hit recommend. You get one dish at a time; **🔄 Another option** shows the AI's next pick (up to 3) instantly. With either fridge option on, only full meals are suggested (no plain congee or egg-drop soup), unless your craving asks for one by name.
 4. **📅 Plan your week** — tap a day → pick *Eat Out / Cook / Buy & Cook*, or **✨ Suggest for me** to auto-fill a dish from your fridge (expiring items first). Need-to-buy ingredients aggregate into a shopping list. After dinner, **✅ Mark as eaten** — used ingredients leave the fridge automatically.
 5. **🗺️ Eat Out** — allow location access, type a craving, and get one venue that survived your sensory filters, with a heads-up warning (busy times, cuisine vs. your allergies).
 
@@ -89,7 +165,7 @@ Open **http://localhost:8000**. On macOS you can double-click `start_app.command
 
 - `app_data.db` — fridge, meal plans, suggestion history (powers the 7-day no-repeat rule)
 - `vibe_food.db` — the dish catalog you generated
-- Profile — browser localStorage
+- Profile and language choice — browser localStorage
 
 All gitignored. Nothing leaves your machine except prompts to the AI provider *you* configured.
 
@@ -99,7 +175,7 @@ All gitignored. Nothing leaves your machine except prompts to the AI provider *y
 
 The trigger list lives in `pipeline_build_db.py` (`TRIGGERS`), the hard filter in `catalog.py` (`EXCLUDING_TRIGGERS`), and the checkboxes in `index.html`. To add a trigger:
 
-1. Add the tag in all three places
+1. Add the tag in all three places (in `index.html`, also add its label to both the `en` and `zh` entries of `I18N`)
 2. Re-audit existing dishes: add it to `NEW_TRIGGERS` in `pipeline_retag.py` and run `python3 pipeline_retag.py`
 
 The original research notes are in `backend/` (bilingual allergen aliases, the ND sensory-trigger table).
@@ -112,6 +188,7 @@ The original research notes are in `backend/` (bilingual allergen aliases, the N
 index.html             single-file frontend (vanilla JS, no build step)
 main.py                FastAPI backend — serves the frontend + all APIs + AI provider switch
 catalog.py             dish search: hard safety filters, then scoring (craving, fridge, variety)
+ingredient_aliases.json  Chinese names for every catalog ingredient, so a Chinese fridge list matches dishes
 database.py            SQLite: fridge, meal plans, recipe history
 pipeline_build_db.py   one-time dish-catalog generator (via your CLI assistant)
 pipeline_retag.py      re-audits tags after taxonomy changes
@@ -128,6 +205,8 @@ Request flow for a suggestion: profile + craving → `catalog.search()` hard-fil
 |---|---|
 | "AI is napping… 429 quota" | Gemini free-tier quota exhausted — wait for the daily reset, or switch `AI_PROVIDER=claude` / `cli` |
 | "Maps not available" on Eat Out | Enable **Places API (New)** and allow it on your key (see setup above) |
+| Fridge items don't seem to count | Names are matched by whole word (`eggs` ≈ `egg`, but `egg` ≠ `eggplant`); Chinese names must be a common name for the ingredient (`鸡蛋`, not `鸡蛋12个`; put the amount in the quantity field). Expired items are skipped |
+| Fridge mode suggests plain porridge / thin soups | Your catalog predates meal roles. Run `python3 pipeline_build_db.py --backfill-only` |
 | Suggestions feel samey | That's the 7-day no-repeat doing its job — or your catalog is small; re-run `pipeline_build_db.py` |
 | `claude` provider errors | Run `claude -p "hi"` in a terminal first — you may need to log in |
 | Port already in use | `pkill -f "uvicorn main:app"` then restart |

@@ -3,6 +3,7 @@
 
 import os
 import json
+import re
 import sqlite3
 import shlex
 import subprocess
@@ -143,6 +144,7 @@ class SearchQuery(BaseModel):
     profile: UserProfile
     use_fridge: bool = False      # prioritise fridge ingredients (soft boost)
     fridge_only: bool = False     # strict: only dishes fully cookable from the fridge
+    lang: str = "en"              # UI language: "en" | "zh" — AI replies in this language
 
 class FridgeItemIn(BaseModel):
     name: str
@@ -165,6 +167,7 @@ class PlanIn(BaseModel):
 class SuggestQuery(BaseModel):
     date: str
     profile: UserProfile
+    lang: str = "en"
 
 # === 6. API ENDPOINTS ===
 
@@ -197,6 +200,76 @@ def no_repeat_rule(craving: str = ""):
 def parse_ai_json(text: str):
     return json.loads(text.replace("```json", "").replace("```", "").strip())
 
+# === LANGUAGE ===
+# The frontend sends its UI language; AI text and templated fallback messages follow it.
+
+def lang_rule(lang: str) -> str:
+    """Prompt line telling the model which language to write in."""
+    if lang == "zh":
+        return ('Language: write every human-readable value ("reason", "cooking_tip", "warning", '
+                'ingredients to buy) in Simplified Chinese (简体中文). Keep JSON keys in English, and copy '
+                '"dish"/"name" exactly as given in the candidate list.')
+    return "Language: write every human-readable value in English."
+
+MSGS = {
+    "en": {
+        "top_dish": "Top match from your food database. {desc}",
+        "one_step": "One step at a time — this dish was pre-checked against your profile.",
+        "ai_unavailable": " (AI unavailable: {err})",
+        "nothing_title": "Nothing fully cookable yet",
+        "nothing_reason": "No dish in your catalog can be made entirely from what's in the fridge right now "
+                          "(pantry staples aside). Add a few more ingredients, or uncheck 'only what I can cook "
+                          "right now' to see dishes that need some shopping.",
+        "nothing_tip": "Tip: stocking a protein, a vegetable, and a carb usually unlocks several dishes.",
+        "napping": "AI is napping. Error: {err}",
+        "toast": "Safe Toast", "toast_tip": "Butter it.",
+        "maps_title": "Maps not available",
+        "maps_reason": "Google rejected the Places search. In Google Cloud Console, enable 'Places API (New)' "
+                       "for your project and allow it on your API key (API restrictions).",
+        "no_venue_title": "No match nearby",
+        "no_venue_reason": "Google Maps returned no places that fit your venue preferences within 2km. "
+                           "Try a different craving or a wider area.",
+        "top_venue": "Highest-ranked venue that fits your preferences.",
+        "busy": "This place looks busy — consider off-peak hours.",
+        "pasta": "Simple Pasta Night",
+        "pasta_reason": "AI unavailable ({err}), here is a safe default.",
+        "pasta_tip": "One pot, one texture, no surprises.",
+        "pasta_buy": ["pasta", "butter or olive oil"],
+    },
+    "zh": {
+        "top_dish": "食物数据库里的最佳匹配。{desc}",
+        "one_step": "一步一步来——这道菜已经按你的档案检查过了。",
+        "ai_unavailable": "（AI 不可用：{err}）",
+        "nothing_title": "暂时没有能完全做出来的菜",
+        "nothing_reason": "目录里没有哪道菜能只用冰箱现有食材做出来（常备调料除外）。可以再添加几样食材，"
+                          "或者取消勾选“只推荐现在就能做的”，看看需要买点菜的选项。",
+        "nothing_tip": "小贴士：备好一种蛋白质、一种蔬菜和一种主食，通常就能解锁好几道菜。",
+        "napping": "AI 在打盹。错误：{err}",
+        "toast": "安心吐司", "toast_tip": "抹上黄油就好。",
+        "maps_title": "地图不可用",
+        "maps_reason": "Google 拒绝了地点搜索。请在 Google Cloud Console 中为项目启用 “Places API (New)”，"
+                       "并在 API 密钥的限制里允许它。",
+        "no_venue_title": "附近没有合适的地方",
+        "no_venue_reason": "Google 地图在 2 公里内没有找到符合你就餐偏好的地方。换个想吃的，或者扩大范围试试。",
+        "top_venue": "最符合你偏好的排名第一的地方。",
+        "busy": "这里看起来人很多——可以考虑错峰去。",
+        "pasta": "简单意面之夜",
+        "pasta_reason": "AI 不可用（{err}），这是一个安全的默认选择。",
+        "pasta_tip": "一个锅，一种口感，没有意外。",
+        "pasta_buy": ["意面", "黄油或橄榄油"],
+    },
+}
+
+def msg(lang: str, key: str, **kw):
+    val = MSGS.get(lang, MSGS["en"]).get(key, MSGS["en"][key])
+    return val.format(**kw) if isinstance(val, str) else val
+
+def dish_label(dish: dict, lang: str) -> str:
+    """Bilingual dish name, with the UI language first."""
+    if not dish.get("name_cn"):
+        return dish["name"]
+    return f"{dish['name_cn']} · {dish['name']}" if lang == "zh" else f"{dish['name']} · {dish['name_cn']}"
+
 @app.post("/api/recommend-recipe")
 async def recommend_recipe(query: SearchQuery):
     fridge_items = database.list_fridge_items() if (query.use_fridge or query.fridge_only) else []
@@ -204,47 +277,64 @@ async def recommend_recipe(query: SearchQuery):
     # --- Preferred path: filter-then-rank over the dish catalog ---
     # Allergens & sensory triggers are hard-filtered in catalog.search();
     # the AI only chooses among candidates that are already safe.
+    # When cooking from the fridge, aim for a real meal: sides (plain congee, egg drop soup)
+    # sink unless the craving names them.
+    prefer_mains = query.use_fridge or query.fridge_only
     candidates = catalog.search(
         query.mood_keyword, query.profile.allergens, query.profile.food_triggers,
         fridge_items=fridge_items, avoid_dishes=database.recent_dishes(days=7),
-        fridge_only=query.fridge_only,
+        fridge_only=query.fridge_only, prefer_mains=prefer_mains,
     )
     if candidates:
-        fridge_note = f"\n    Fridge (prefer dishes using these, especially 'soon'-expiring): {format_fridge_for_prompt()}" if fridge_items else ""
+        fridge_note = ""
+        if fridge_items:
+            fridge_note = (f"\n    Fridge: {format_fridge_for_prompt()}"
+                           "\n    Prefer candidates that make good use of the fridge's main ingredients (protein, vegetables),"
+                           " especially 'soon'-expiring ones. A dish is NOT better just because it needs fewer ingredients.")
+        meal_note = ('\n    Prefer candidates with meal_role "main" — a full meal — over sides and desserts,'
+                     ' unless the craving asks for something light.') if prefer_mains else ""
         prompt = f"""
     Act as a Neurodivergent-friendly Chef.
     Craving: "{query.mood_keyword}"
-    Profile (context only — candidates are already filtered for safety): allergies {query.profile.allergens}, sensory {query.profile.food_triggers}{fridge_note}
-    Candidates — you MUST pick exactly one of these:
+    Profile (context only — candidates are already filtered for safety): allergies {query.profile.allergens}, sensory {query.profile.food_triggers}{fridge_note}{meal_note}
+    Candidates — pick ONLY from these:
     {json.dumps(catalog.candidate_summary(candidates), ensure_ascii=False)}
 
-    Return JSON ONLY: {{ "dish": "exact candidate name", "reason": "1-2 sentences", "cooking_tip": "one sensory-focused tip" }}
+    Pick the 3 best DIFFERENT candidates, best first (fewer only if fewer candidates exist).
+    {lang_rule(query.lang)}
+    Return JSON ONLY: {{ "picks": [ {{ "dish": "exact candidate name", "reason": "1-2 sentences", "cooking_tip": "one sensory-focused tip" }} ] }}
     """
+        picks = []
         try:
             data = parse_ai_json(ask_ai(prompt))
-            picked = catalog.find_by_name(data.get("dish", ""))
+            seen = set()
+            for p in (data.get("picks") or [data]):  # tolerate a single-object reply
+                dish = catalog.find_by_name((p or {}).get("dish", ""))
+                if dish and dish["name"] not in seen:  # drop invented or repeated names
+                    seen.add(dish["name"])
+                    picks.append({"dish": dish_label(dish, query.lang), "reason": p.get("reason", ""),
+                                  "cooking_tip": p.get("cooking_tip", ""), "_name": dish["name"]})
+            if not picks:
+                raise ValueError("AI picked no valid candidate")
         except Exception as e:
-            note = "" if str(e) == "AI disabled" else f" (AI unavailable: {str(e)[:80]})"
-            picked = candidates[0]
-            data = {
-                "dish": picked["name"],
-                "reason": f"Top match from your food database. {picked.get('description', '')}{note}",
-                "cooking_tip": "One step at a time — this dish was pre-checked against your profile.",
-            }
-        dish_name = (picked or {}).get("name") or data.get("dish", "")
-        if picked and picked.get("name_cn"):
-            data["dish"] = f"{picked['name']} · {picked['name_cn']}"
-        database.add_recipe_history(dish_name, source="recipe")
-        return {"result": json.dumps(data, ensure_ascii=False)}
+            note = "" if str(e) == "AI disabled" else msg(query.lang, "ai_unavailable", err=str(e)[:80])
+            picks = [{"dish": dish_label(d, query.lang),
+                      "reason": msg(query.lang, "top_dish", desc=d.get("description", "")) + (note if i == 0 else ""),
+                      "cooking_tip": msg(query.lang, "one_step"), "_name": d["name"]}
+                     for i, d in enumerate(candidates[:3])]
+        database.add_recipe_history(picks[0]["_name"], source="recipe")  # the one shown first
+        for p in picks:
+            p.pop("_name")
+        # First pick at the top level (as before), the rest as alternatives for "Another option"
+        result = dict(picks[0], alternatives=picks[1:3])
+        return {"result": json.dumps(result, ensure_ascii=False)}
 
     # Strict mode: don't let the AI invent a dish needing ingredients you don't have.
     if query.fridge_only:
         return {"result": json.dumps({
-            "dish": "Nothing fully cookable yet",
-            "reason": "No dish in your catalog can be made entirely from what's in the fridge right now "
-                      "(pantry staples aside). Add a few more ingredients, or uncheck 'only what I can cook "
-                      "right now' to see dishes that need some shopping.",
-            "cooking_tip": "Tip: stocking a protein, a vegetable, and a carb usually unlocks several dishes.",
+            "dish": msg(query.lang, "nothing_title"),
+            "reason": msg(query.lang, "nothing_reason"),
+            "cooking_tip": msg(query.lang, "nothing_tip"),
         }, ensure_ascii=False)}
 
     # --- Fallback path: no catalog built (or every dish filtered out) — freestyle AI ---
@@ -265,6 +355,7 @@ async def recommend_recipe(query: SearchQuery):
     {no_repeat_rule(query.mood_keyword)}
     Task: Select the BEST recipe (or suggest a generic one if DB is empty).
     {"Prioritize a dish that uses the fridge inventory above." if fridge_context else ""}
+    {lang_rule(query.lang)}
     Return JSON ONLY: {{ "dish": "Name", "reason": "Reason...", "cooking_tip": "Sensory tip..." }}
     """
     try:
@@ -276,8 +367,9 @@ async def recommend_recipe(query: SearchQuery):
         return {"result": text}
     except Exception as e:
         # Give more detail about why the AI failed
-        error_msg = f"AI is napping. Error: {str(e)}"
-        return {"result": json.dumps({"dish": "Safe Toast", "reason": error_msg, "cooking_tip": "Butter it."})}
+        error_msg = msg(query.lang, "napping", err=str(e))
+        return {"result": json.dumps({"dish": msg(query.lang, "toast"), "reason": error_msg,
+                                      "cooking_tip": msg(query.lang, "toast_tip")}, ensure_ascii=False)}
 
 # Venue types that are hard-excluded per aversion (deterministic, never left to the AI)
 LOUD_VENUE_TYPES = {"night_club", "bar", "casino", "bowling_alley", "stadium", "amusement_park", "karaoke"}
@@ -329,20 +421,19 @@ async def recommend_restaurant(query: SearchQuery):
     except Exception as e:
         print(f"Places API error: {e}")
         return {"result": json.dumps({
-            "name": "Maps not available",
-            "reason": "Google rejected the Places search. In Google Cloud Console, enable 'Places API (New)' "
-                      "for your project and allow it on your API key (API restrictions).",
+            "name": msg(query.lang, "maps_title"),
+            "reason": msg(query.lang, "maps_reason"),
             "warning": str(e)[:120],
-        })}
+        }, ensure_ascii=False)}
 
     # 2. Deterministic venue filter + ranking (loud/crowded places never reach the AI)
     candidates = filter_rank_places(results, query.profile)
     if not candidates:
         return {"result": json.dumps({
-            "name": "No match nearby",
-            "reason": "Google Maps returned no places that fit your venue preferences within 2km. Try a different craving or a wider area.",
+            "name": msg(query.lang, "no_venue_title"),
+            "reason": msg(query.lang, "no_venue_reason"),
             "warning": "",
-        })}
+        }, ensure_ascii=False)}
     top = candidates[:5]
 
     # 3. AI picks among pre-filtered venues and writes the sensory heads-up
@@ -355,6 +446,7 @@ async def recommend_restaurant(query: SearchQuery):
 
     Pick the best option. In "warning", flag anything the diner should know going in
     (likely busy, cuisine may conflict with their allergies/sensitivities, order-at-counter chaos, etc.) or "" if none.
+    {lang_rule(query.lang)}
     Return JSON ONLY: {{ "name": "exact candidate name", "rating": 4.5, "address": "Addr", "reason": "Why...", "warning": "..." }}
     """
     try:
@@ -365,9 +457,9 @@ async def recommend_restaurant(query: SearchQuery):
             "name": best["name"],
             "rating": best["rating"],
             "address": best["address"],
-            "reason": "Highest-ranked venue that fits your preferences."
-                      + ("" if str(e) == "AI disabled" else f" (AI unavailable: {str(e)[:80]})"),
-            "warning": "This place looks busy — consider off-peak hours." if best.get("likely_busy") else "",
+            "reason": msg(query.lang, "top_venue")
+                      + ("" if str(e) == "AI disabled" else msg(query.lang, "ai_unavailable", err=str(e)[:80])),
+            "warning": msg(query.lang, "busy") if best.get("likely_busy") else "",
         }
         return {"result": json.dumps(fallback, ensure_ascii=False)}
 
@@ -429,6 +521,7 @@ async def suggest_plan(query: SuggestQuery):
     candidates = catalog.search(
         "", query.profile.allergens, query.profile.food_triggers,
         fridge_items=fridge_items, avoid_dishes=database.recent_dishes(days=7), limit=8,
+        prefer_mains=True,  # planning a dinner — a full meal, not a side
     )
     if candidates:
         prompt = f"""
@@ -438,8 +531,11 @@ async def suggest_plan(query: SuggestQuery):
     Candidates — you MUST pick exactly one (all already safe for this profile):
     {json.dumps(catalog.candidate_summary(candidates), ensure_ascii=False)}
 
-    - Prefer a candidate that uses fridge items, ESPECIALLY ones whose expiry is marked 'soon'.
+    - Prefer a candidate that makes good use of the fridge's main ingredients (protein, vegetables),
+      ESPECIALLY ones whose expiry is marked 'soon'. Prefer meal_role "main" over sides and desserts.
     - Never plan around items marked 'expired'.
+    - In "ingredients_used", copy item names exactly as written in the fridge list, without quantities.
+    {lang_rule(query.lang)}
     Return JSON ONLY:
     {{ "dish": "exact candidate name", "reason": "1 short sentence", "cooking_tip": "1 sensory tip",
        "ingredients_used": ["items taken from the fridge list"], "ingredients_to_buy": ["missing items"] }}
@@ -457,6 +553,8 @@ async def suggest_plan(query: SuggestQuery):
     - Never use items marked 'expired'.
     - Keep it sensory-friendly and low on executive function (few steps, minimal multitasking).
     {no_repeat_rule()}
+    - In "ingredients_used", copy item names exactly as written in the fridge list, without quantities.
+    {lang_rule(query.lang)}
     Return JSON ONLY:
     {{ "dish": "Name", "reason": "1 short sentence", "cooking_tip": "1 sensory tip",
        "ingredients_used": ["items taken from the fridge list"], "ingredients_to_buy": ["missing items"] }}
@@ -464,8 +562,8 @@ async def suggest_plan(query: SuggestQuery):
     try:
         data = parse_ai_json(ask_ai(prompt))
         picked = catalog.find_by_name(data.get("dish", ""))
-        if picked and picked.get("name_cn"):
-            data["dish"] = f"{picked['name']} · {picked['name_cn']}"
+        if picked:
+            data["dish"] = dish_label(picked, query.lang)
             database.add_recipe_history(picked["name"], source="plan_suggest")
         else:
             database.add_recipe_history(data.get("dish", ""), source="plan_suggest")
@@ -474,25 +572,34 @@ async def suggest_plan(query: SuggestQuery):
             top = candidates[0]
             used = [n for n in top["main_ingredients"] if any(n in f or f in n for f in fridge_names)]
             data = {
-                "dish": f"{top['name']} · {top['name_cn']}" if top.get("name_cn") else top["name"],
-                "reason": f"Top match from your food database. {top.get('description', '')}",
-                "cooking_tip": "One step at a time — this dish was pre-checked against your profile.",
+                "dish": dish_label(top, query.lang),
+                "reason": msg(query.lang, "top_dish", desc=top.get('description', '')),
+                "cooking_tip": msg(query.lang, "one_step"),
                 "ingredients_used": used,
                 "ingredients_to_buy": [n for n in top["main_ingredients"] if n not in used],
             }
             database.add_recipe_history(top["name"], source="plan_suggest")
         else:
             data = {
-                "dish": "Simple Pasta Night",
-                "reason": f"AI unavailable ({str(e)[:80]}), here is a safe default.",
-                "cooking_tip": "One pot, one texture, no surprises.",
+                "dish": msg(query.lang, "pasta"),
+                "reason": msg(query.lang, "pasta_reason", err=str(e)[:80]),
+                "cooking_tip": msg(query.lang, "pasta_tip"),
                 "ingredients_used": [],
-                "ingredients_to_buy": ["pasta", "butter or olive oil"],
+                "ingredients_to_buy": msg(query.lang, "pasta_buy"),
             }
 
     # Build a ready-to-save plan: fridge items are "have", the rest go on the shopping list
-    ingredients = [{"name": n, "have": n.lower() in fridge_names} for n in data.get("ingredients_used", [])]
-    ingredients += [{"name": n, "have": False} for n in data.get("ingredients_to_buy", [])]
+    def fridge_match(n: str):
+        """The fridge item an AI-written name refers to ("egg x6", "Eggs" -> "egg"), or None."""
+        n = re.sub(r"\s+x\s*[\d.]+.*$", "", (n or "").strip().lower())  # drop a copied "x6 pcs"
+        return next((f for f in fridge_names if n and (n == f or f in n or n in f)), None)
+
+    ingredients = []
+    for n in data.get("ingredients_used", []) + data.get("ingredients_to_buy", []):
+        f = fridge_match(n)  # also catches a "to buy" item you already have
+        name = f or n
+        if all(i["name"].lower() != name.lower() for i in ingredients):  # no duplicates
+            ingredients.append({"name": name, "have": f is not None})
     plan_type = "cook" if all(i["have"] for i in ingredients) and ingredients else "buy_cook"
 
     return {
