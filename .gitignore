@@ -32,3 +32,5 @@ backend.log
 .Trashes
 ehthumbs.db
 Thumbs.db
+# Local test notes: kept on the local-only "test" branch, never in main
+backend/pa/
