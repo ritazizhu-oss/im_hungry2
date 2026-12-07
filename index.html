@@ -19,9 +19,21 @@
         .subtitle { text-align: center; color: #636e72; font-size: 0.9rem; margin-bottom: 20px; }
         
         /* Tabs */
-        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
-        .tab-btn { flex: 1; padding: 12px; border: none; background: #f1f2f6; border-radius: 12px; cursor: pointer; font-weight: bold; color: #b2bec3; transition: 0.3s; }
+        .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+        .tab-btn { padding: 10px 2px; border: none; background: #f1f2f6; border-radius: 12px; cursor: pointer; font-weight: bold; color: #b2bec3; transition: 0.3s; font-size: 0.85rem; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
         .tab-btn.active { background: var(--primary); color: white; }
+
+        /* Keep every button's text inside its own box — no bleeding into neighbours */
+        button { font-family: inherit; min-width: 0; }
+        .btn-main, .btn-secondary, .type-btn { overflow-wrap: break-word; line-height: 1.25; }
+
+        /* Narrow screens: 2x2 tabs, stacked editor buttons, tighter padding */
+        @media (max-width: 430px) {
+            body { padding: 10px; }
+            .container { padding: 14px; }
+            .tabs { grid-template-columns: repeat(2, 1fr); }
+            .row2 { flex-direction: column; gap: 8px; }
+        }
         
         .panel { display: none; }
         .panel.active { display: block; }
@@ -32,6 +44,7 @@
         .input-box:focus { border-color: var(--primary); outline: none; }
         
         .tags-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+        .profile-group-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #636e72; font-weight: bold; margin: 10px 0 6px; }
         .tag-check { display: none; }
         .tag-label { padding: 6px 12px; background: #f1f2f6; border-radius: 20px; font-size: 0.85rem; cursor: pointer; user-select: none; border: 1px solid transparent; }
         .tag-check:checked + .tag-label { background: var(--secondary); color: white; border-color: var(--primary); }
@@ -43,6 +56,42 @@
         .result-title { font-size: 1.4rem; font-weight: bold; color: var(--primary); margin-bottom: 5px; }
         .result-text { font-size: 0.95rem; line-height: 1.5; color: #555; }
         .warning-text { color: #d63031; font-size: 0.85rem; margin-top: 5px; font-style: italic; }
+
+        /* Shared small bits */
+        .row2 { display: flex; gap: 8px; margin-top: 8px; }
+        .row2 > * { flex: 1; min-width: 0; }
+        .btn-secondary { width: 100%; background: white; color: var(--primary); border: 2px solid var(--secondary); padding: 10px; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .small-note { font-size: 0.85rem; color: #636e72; margin-top: 10px; }
+        .toast { background: #dff9ec; color: #00885a; border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 0.9rem; }
+
+        /* Fridge */
+        .fridge-item { display: flex; align-items: center; gap: 8px; background: #f9f9f9; padding: 10px 12px; border-radius: 10px; margin-top: 8px; }
+        .fi-name { flex: 1; font-weight: 600; }
+        .fi-qty { color: #636e72; font-size: 0.85rem; white-space: nowrap; }
+        .chip { font-size: 0.75rem; padding: 3px 8px; border-radius: 12px; white-space: nowrap; }
+        .chip-ok { background: #dff9ec; color: #00885a; }
+        .chip-soon { background: #fff3cd; color: #8a6d1a; }
+        .chip-expired { background: #ffe3e3; color: #c0392b; }
+        .icon-btn { border: none; background: transparent; cursor: pointer; font-size: 1.1rem; color: #b2bec3; padding: 4px; }
+        .cat-header { margin-top: 16px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: #636e72; font-weight: bold; }
+        .expiring-box { background: #fff8e6; border: 1px solid #ffe2a8; border-radius: 12px; padding: 12px; margin-top: 15px; font-size: 0.9rem; }
+
+        /* Planner */
+        .week-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; }
+        .week-nav b { flex: 1; text-align: center; font-size: 0.9rem; min-width: 0; }
+        .week-nav button { border: none; background: #f1f2f6; border-radius: 10px; padding: 8px 14px; cursor: pointer; font-size: 1rem; flex-shrink: 0; }
+        .day-card { display: flex; align-items: center; gap: 10px; background: #f9f9f9; border-radius: 12px; padding: 12px; margin-top: 8px; cursor: pointer; border: 2px solid transparent; }
+        .day-card.today { border-color: var(--secondary); }
+        .day-card.selected { border-color: var(--primary); background: #f1f0fb; }
+        .day-card.done { opacity: 0.7; }
+        .dc-date { width: 62px; text-align: center; font-size: 0.8rem; color: #636e72; font-weight: 600; }
+        .dc-plan { flex: 1; font-size: 0.95rem; }
+        .dc-empty { color: #b2bec3; }
+        .plan-editor { background: #f1f0fb; border-radius: 12px; padding: 15px; margin-top: 12px; }
+        .type-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+        .type-btn { padding: 10px 4px; border: 2px solid transparent; border-radius: 10px; background: white; cursor: pointer; font-size: 0.85rem; }
+        .type-btn.active { border-color: var(--primary); color: var(--primary); font-weight: bold; }
+        .ing-row { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; margin-top: 6px; }
     </style>
 </head>
 <body>
@@ -52,25 +101,56 @@
     <div class="subtitle">ND-Friendly Dining Assistant</div>
 
     <div style="background: #f8f9fa; padding: 10px; border-radius: 10px; margin-bottom: 20px;">
-        <span class="section-label" style="margin-top:0">👤 My Profile (Sensory & Diet)</span>
+        <span class="section-label" style="margin-top:0">👤 My Profile</span>
+        <div class="profile-group-label">⚠️ Allergies (never suggested)</div>
         <div class="tags-grid">
-            <label><input type="checkbox" class="tag-check profile-tag" value="Gluten"> <span class="tag-label">No Gluten</span></label>
-            <label><input type="checkbox" class="tag-check profile-tag" value="Dairy"> <span class="tag-label">No Dairy</span></label>
-            <label><input type="checkbox" class="tag-check profile-tag" value="Spicy"> <span class="tag-label">No Spicy</span></label>
-            <label><input type="checkbox" class="tag-check profile-tag" value="Crunchy Only"> <span class="tag-label">Need Crunch</span></label>
+            <label><input type="checkbox" class="tag-check profile-allergen" value="gluten"> <span class="tag-label">Gluten</span></label>
+            <label><input type="checkbox" class="tag-check profile-allergen" value="dairy"> <span class="tag-label">Dairy</span></label>
+            <label><input type="checkbox" class="tag-check profile-allergen" value="egg"> <span class="tag-label">Egg</span></label>
+            <label><input type="checkbox" class="tag-check profile-allergen" value="nuts"> <span class="tag-label">Nuts</span></label>
+            <label><input type="checkbox" class="tag-check profile-allergen" value="seafood"> <span class="tag-label">Seafood</span></label>
+            <label><input type="checkbox" class="tag-check profile-allergen" value="soy"> <span class="tag-label">Soy</span></label>
+            <label><input type="checkbox" class="tag-check profile-allergen" value="sesame"> <span class="tag-label">Sesame</span></label>
+        </div>
+        <div class="profile-group-label">🫧 Food sensory & diet (filtered out)</div>
+        <div class="tags-grid">
+            <label><input type="checkbox" class="tag-check profile-food" value="no_spicy"> <span class="tag-label">🚫 Spicy</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="texture_slimey"> <span class="tag-label">🚫 Slimy</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="texture_mushy"> <span class="tag-label">🚫 Mushy</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="texture_gristly"> <span class="tag-label">🚫 Gristly bits</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="bone_in"> <span class="tag-label">🚫 Bones in food</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="smell_pungent"> <span class="tag-label">🚫 Strong smells</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="texture_mixed"> <span class="tag-label">🚫 Mixed textures</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="sauce_heavy"> <span class="tag-label">🚫 Wet & saucy</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="hidden_ingredients"> <span class="tag-label">🚫 Can't see what's in it</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="raw_or_undercooked"> <span class="tag-label">🚫 Raw meat/egg</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="pro_inflammatory"> <span class="tag-label">🚫 Inflammatory (fried/processed)</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="need_crunch"> <span class="tag-label">✨ Need crunch</span></label>
+            <label><input type="checkbox" class="tag-check profile-food" value="low_effort_only"> <span class="tag-label">🧠 Easy cooking only</span></label>
+        </div>
+        <div class="profile-group-label">🗺️ Eating out</div>
+        <div class="tags-grid">
             <label><input type="checkbox" class="tag-check profile-check" value="Loud Noises"> <span class="tag-label">🚫 Loud Places</span></label>
             <label><input type="checkbox" class="tag-check profile-check" value="Crowds"> <span class="tag-label">🚫 Crowds</span></label>
         </div>
     </div>
 
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('cook')">🏠 Cook at Home</button>
+        <button class="tab-btn active" onclick="switchTab('cook')">🏠 Cook</button>
         <button class="tab-btn" onclick="switchTab('out')">🗺️ Eat Out</button>
+        <button class="tab-btn" onclick="switchTab('fridge')">🧊 Fridge</button>
+        <button class="tab-btn" onclick="switchTab('plan')">📅 Plan</button>
     </div>
 
     <div id="panel-cook" class="panel active">
         <span class="section-label">What's your vibe right now?</span>
         <input type="text" id="recipe-query" class="input-box" placeholder="e.g. I need something warm and soft...">
+        <label style="display:flex; align-items:center; gap:8px; margin-top:12px; font-size:0.9rem; cursor:pointer;">
+            <input type="checkbox" id="use-fridge-toggle"> 🧊 Prioritise what's in my fridge
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:0.9rem; cursor:pointer;">
+            <input type="checkbox" id="fridge-only-toggle"> 🔒 Only what I can cook right now
+        </label>
         <button class="btn-main" onclick="getRecipe()">🎲 Recommend Recipe</button>
     </div>
 
@@ -83,6 +163,40 @@
         </div>
         
         <button class="btn-main" onclick="getRestaurant()">🔍 Find Nearby Places</button>
+    </div>
+
+    <div id="panel-fridge" class="panel">
+        <span class="section-label">➕ Add an item</span>
+        <input type="text" id="f-name" class="input-box" placeholder="Item name (only this is required)">
+        <div class="row2">
+            <input type="number" id="f-qty" class="input-box" value="1" min="0" step="0.5" placeholder="Qty">
+            <input type="text" id="f-unit" class="input-box" placeholder="Unit (pcs, g…)">
+        </div>
+        <div class="row2">
+            <select id="f-cat" class="input-box">
+                <option value="produce">🥬 Produce</option>
+                <option value="dairy">🥚 Dairy & Eggs</option>
+                <option value="meat">🍗 Meat & Fish</option>
+                <option value="protein">🫘 Plant Protein (tofu, beans…)</option>
+                <option value="pantry">🥫 Pantry</option>
+                <option value="frozen">🧊 Frozen</option>
+                <option value="other" selected>📦 Other</option>
+            </select>
+            <input type="date" id="f-exp" class="input-box" title="Expiry date (optional)">
+        </div>
+        <button class="btn-main" onclick="addFridgeItem()">Add to Fridge</button>
+        <div id="fridge-content"></div>
+    </div>
+
+    <div id="panel-plan" class="panel">
+        <div class="week-nav">
+            <button onclick="changeWeek(-1)" aria-label="Previous week">◀</button>
+            <b id="week-label"></b>
+            <button onclick="changeWeek(1)" aria-label="Next week">▶</button>
+        </div>
+        <div id="week-days"></div>
+        <div id="plan-editor-holder"></div>
+        <div id="shopping-list"></div>
     </div>
 
     <div id="result-area" class="result-card">
@@ -99,25 +213,24 @@
     // NOTE: Do NOT include the trailing slash '/'
     // Example: "https://your-username-vibe-food.hf.space"
     // ==========================================
-    const BACKEND_URL = "https://ldd2026-vibe-food-backend.hf.space"; 
+    // Use the same server that served this page (so the Claude test port 8001
+    // talks to itself); fall back to localhost:8000 when opened as a local file.
+    const BACKEND_URL = location.protocol.startsWith('http') ? location.origin : "http://localhost:8000";
 
     let userLocation = null;
 
     /**
-     * Switch between Cooking and Dining Out modes
+     * Switch between the four tabs: cook / out / fridge / plan
      */
+    const TAB_ORDER = ['cook', 'out', 'fridge', 'plan'];
     function switchTab(mode) {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', TAB_ORDER[i] === mode));
         document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        
-        if(mode === 'cook') {
-            document.querySelectorAll('.tab-btn')[0].classList.add('active');
-            document.getElementById('panel-cook').classList.add('active');
-        } else {
-            document.querySelectorAll('.tab-btn')[1].classList.add('active');
-            document.getElementById('panel-out').classList.add('active');
-            initLocation(); // Request GPS when switching to map mode
-        }
+        document.getElementById('panel-' + mode).classList.add('active');
+
+        if (mode === 'out') initLocation();   // Request GPS when switching to map mode
+        if (mode === 'fridge') loadFridge();
+        if (mode === 'plan') loadWeek();
     }
 
     /**
@@ -147,12 +260,12 @@
      * Aggregate user profile preferences from checkboxes
      */
     function getProfile() {
-        const allergens = Array.from(document.querySelectorAll('.profile-tag:checked')).map(c => c.value);
-        const aversions = Array.from(document.querySelectorAll('.profile-check:checked')).map(c => c.value);
+        const checked = sel => Array.from(document.querySelectorAll(sel + ':checked')).map(c => c.value);
         return {
-            allergens: allergens,
-            sensory_aversions: aversions,
-            dietary_mode: "Standard" 
+            allergens: checked('.profile-allergen'),
+            food_triggers: checked('.profile-food'),
+            sensory_aversions: checked('.profile-check'),
+            dietary_mode: "Standard"
         };
     }
 
@@ -170,12 +283,14 @@
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({
                     mood_keyword: query,
-                    profile: getProfile()
+                    profile: getProfile(),
+                    use_fridge: document.getElementById('use-fridge-toggle').checked,
+                    fridge_only: document.getElementById('fridge-only-toggle').checked
                 })
             });
             const data = await res.json();
             const result = parseResult(data.result);
-            
+
             showResult(result.dish, result.reason + "<br>💡 <b>Tip:</b> " + result.cooking_tip);
         } catch (e) { showError(e); }
     }
@@ -242,6 +357,324 @@
         document.getElementById('res-title').innerText = "Connection Error";
         document.getElementById('res-body').innerText = "Failed to connect to backend. Please check if the server is running.";
     }
+
+    // ==========================================
+    // SHARED HELPERS
+    // ==========================================
+
+    async function api(path, method = 'GET', body = null) {
+        const res = await fetch(`${BACKEND_URL}${path}`, {
+            method,
+            headers: {'Content-Type': 'application/json'},
+            body: body ? JSON.stringify(body) : undefined
+        });
+        if (!res.ok) throw new Error(`API error ${res.status}`);
+        return res.json();
+    }
+
+    function esc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function todayIso() { return new Date().toLocaleDateString('en-CA'); }
+
+    // ==========================================
+    // 🧊 FRIDGE
+    // ==========================================
+
+    let fridgeItems = [];
+    const CATEGORIES = { produce: '🥬 Produce', dairy: '🥚 Dairy & Eggs', meat: '🍗 Meat & Fish', protein: '🫘 Plant Protein', pantry: '🥫 Pantry', frozen: '🧊 Frozen', other: '📦 Other' };
+
+    async function loadFridge() {
+        const box = document.getElementById('fridge-content');
+        try {
+            const data = await api('/api/fridge');
+            fridgeItems = data.items;
+            renderFridge();
+        } catch (e) {
+            console.error(e);
+            box.innerHTML = '<div class="small-note">⚠️ Could not load the fridge. Is the server running?</div>';
+        }
+    }
+
+    async function addFridgeItem() {
+        const name = document.getElementById('f-name').value.trim();
+        if (!name) { document.getElementById('f-name').focus(); return; }
+        try {
+            await api('/api/fridge', 'POST', {
+                name,
+                quantity: parseFloat(document.getElementById('f-qty').value) || 1,
+                unit: document.getElementById('f-unit').value.trim(),
+                category: document.getElementById('f-cat').value,
+                expiry_date: document.getElementById('f-exp').value || null
+            });
+            document.getElementById('f-name').value = '';
+            document.getElementById('f-qty').value = 1;
+            document.getElementById('f-exp').value = '';
+            document.getElementById('f-name').focus();
+            loadFridge();
+        } catch (e) { console.error(e); }
+    }
+
+    async function deleteFridgeItem(id) {
+        try { await api(`/api/fridge/${id}`, 'DELETE'); loadFridge(); } catch (e) { console.error(e); }
+    }
+
+    function expiryChip(item) {
+        if (!item.expiry_date) return '';
+        const days = Math.round((new Date(item.expiry_date) - new Date(todayIso())) / 86400000);
+        let cls = 'chip-ok', txt = `expires ${item.expiry_date}`;
+        if (days < 0) { cls = 'chip-expired'; txt = 'expired'; }
+        else if (days === 0) { cls = 'chip-soon'; txt = 'expires today'; }
+        else if (days <= 3) { cls = 'chip-soon'; txt = `expires in ${days} day${days > 1 ? 's' : ''}`; }
+        return `<span class="chip ${cls}">${txt}</span>`;
+    }
+
+    function renderFridge() {
+        const box = document.getElementById('fridge-content');
+        if (!fridgeItems.length) {
+            box.innerHTML = '<div class="small-note">Your fridge list is empty. Add your first item above 🌱</div>';
+            return;
+        }
+        let html = '';
+        const urgent = fridgeItems.filter(i => i.expiry_status !== 'ok');
+        if (urgent.length) {
+            html += `<div class="expiring-box">⏰ <b>Use these soon:</b> ${urgent.map(i => esc(i.name)).join(', ')}
+                <button class="btn-secondary" onclick="suggestFromFridge()">✨ Suggest a recipe with these</button></div>`;
+        }
+        for (const [cat, label] of Object.entries(CATEGORIES)) {
+            const items = fridgeItems.filter(i => (i.category || 'other') === cat);
+            if (!items.length) continue;
+            html += `<div class="cat-header">${label}</div>`;
+            for (const i of items) {
+                const qty = `${i.quantity % 1 ? i.quantity : Math.round(i.quantity)} ${esc(i.unit || '')}`.trim();
+                html += `<div class="fridge-item">
+                    <span class="fi-name">${esc(i.name)}</span>
+                    <span class="fi-qty">× ${qty}</span>
+                    ${expiryChip(i)}
+                    <button class="icon-btn" onclick="deleteFridgeItem(${i.id})" aria-label="Remove ${esc(i.name)}">✕</button>
+                </div>`;
+            }
+        }
+        box.innerHTML = html;
+    }
+
+    function suggestFromFridge() {
+        switchTab('cook');
+        document.getElementById('use-fridge-toggle').checked = true;
+        document.getElementById('recipe-query').value = 'Help me use up my ingredients that expire soon';
+        getRecipe();
+    }
+
+    // ==========================================
+    // 📅 PLANNER
+    // ==========================================
+
+    let weekOffset = 0;
+    let weekPlans = {};        // date -> plan
+    let editingDate = null;
+    let editorState = null;
+    const PLAN_TYPES = { eat_out: '🍽️ Eat Out', cook: '🍳 Cook', buy_cook: '🛒 Buy & Cook' };
+
+    function weekDates() {
+        const now = new Date(); now.setHours(0, 0, 0, 0);
+        const monday = new Date(now);
+        monday.setDate(now.getDate() - ((now.getDay() + 6) % 7) + weekOffset * 7);
+        return Array.from({length: 7}, (_, i) => {
+            const d = new Date(monday); d.setDate(monday.getDate() + i);
+            return d.toLocaleDateString('en-CA');
+        });
+    }
+
+    function prettyDate(iso) {
+        return new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    function changeWeek(dir) {
+        weekOffset += dir;
+        editingDate = null; editorState = null;
+        loadWeek();
+    }
+
+    async function loadWeek() {
+        const dates = weekDates();
+        try {
+            const data = await api(`/api/plan?start=${dates[0]}&end=${dates[6]}`);
+            weekPlans = {};
+            for (const p of data.plans) weekPlans[p.date] = p;
+        } catch (e) {
+            console.error(e);
+            document.getElementById('week-days').innerHTML = '<div class="small-note">⚠️ Could not load plans. Is the server running?</div>';
+            return;
+        }
+        renderWeek();
+        renderEditor();
+        renderShoppingList();
+    }
+
+    function renderWeek() {
+        const dates = weekDates();
+        document.getElementById('week-label').innerText = `${prettyDate(dates[0])} – ${prettyDate(dates[6])}`;
+        let html = '';
+        for (const d of dates) {
+            const p = weekPlans[d];
+            const classes = ['day-card'];
+            if (d === todayIso()) classes.push('today');
+            if (d === editingDate) classes.push('selected');
+            if (p && p.status === 'done') classes.push('done');
+            const label = p
+                ? `${p.status === 'done' ? '✅ ' : ''}${PLAN_TYPES[p.plan_type] || ''}${p.title ? ' — <b>' + esc(p.title) + '</b>' : ''}`
+                : '<span class="dc-empty">＋ tap to plan</span>';
+            html += `<div class="${classes.join(' ')}" onclick="openDay('${d}')">
+                <span class="dc-date">${prettyDate(d)}</span>
+                <span class="dc-plan">${label}</span>
+            </div>`;
+        }
+        document.getElementById('week-days').innerHTML = html;
+    }
+
+    function openDay(date) {
+        editingDate = date;
+        const existing = weekPlans[date];
+        editorState = existing
+            ? { date, plan_type: existing.plan_type, title: existing.title, notes: existing.notes, ingredients: (existing.ingredients || []).map(i => ({...i})) }
+            : { date, plan_type: 'cook', title: '', notes: '', ingredients: [] };
+        renderWeek();
+        renderEditor();
+    }
+
+    function setPlanType(t) {
+        editorState.plan_type = t;
+        renderEditor();
+    }
+
+    function renderEditor() {
+        const holder = document.getElementById('plan-editor-holder');
+        if (!editingDate || !editorState) { holder.innerHTML = ''; return; }
+        const existing = weekPlans[editingDate];
+        const s = editorState;
+
+        const typeBtns = Object.entries(PLAN_TYPES).map(([t, label]) =>
+            `<button class="type-btn ${s.plan_type === t ? 'active' : ''}" onclick="setPlanType('${t}')">${label}</button>`
+        ).join('');
+
+        let ingHtml = '';
+        if (s.plan_type !== 'eat_out' && s.ingredients.length) {
+            ingHtml = '<div class="small-note" style="margin-top:12px"><b>Ingredients</b></div>' + s.ingredients.map(i =>
+                `<div class="ing-row">${i.have ? '✅' : '🛒'} ${esc(i.name)} <span class="small-note" style="margin:0">${i.have ? '(in fridge)' : '(need to buy)'}</span></div>`
+            ).join('');
+        }
+
+        holder.innerHTML = `<div class="plan-editor">
+            <b>Plan for ${prettyDate(editingDate)}</b>
+            <div class="type-btns">${typeBtns}</div>
+            <input class="input-box" style="margin-top:10px" placeholder="${s.plan_type === 'eat_out' ? 'Where to? (optional)' : 'What are you having? (optional)'}"
+                   value="${esc(s.title)}" oninput="editorState.title = this.value">
+            <input class="input-box" style="margin-top:8px" placeholder="Notes (optional)"
+                   value="${esc(s.notes)}" oninput="editorState.notes = this.value">
+            ${s.plan_type !== 'eat_out' ? '<button class="btn-secondary" onclick="suggestForDay()">✨ Suggest for me (prioritises my fridge)</button>' : ''}
+            ${ingHtml}
+            <button class="btn-main" onclick="savePlan()">💾 Save Plan</button>
+            <div class="row2">
+                ${existing && existing.status !== 'done' ? '<button class="btn-secondary" onclick="markEaten()">✅ Mark as eaten</button>' : ''}
+                ${existing ? '<button class="btn-secondary" onclick="removePlan()">🗑 Remove</button>' : ''}
+            </div>
+            <div id="pe-msg"></div>
+        </div>`;
+    }
+
+    function editorMsg(html) {
+        const el = document.getElementById('pe-msg');
+        if (el) el.innerHTML = `<div class="toast">${html}</div>`;
+    }
+
+    async function suggestForDay() {
+        editorMsg('🤔 Thinking of something gentle and tasty…');
+        try {
+            const s = await api('/api/plan/suggest', 'POST', { date: editingDate, profile: getProfile() });
+            editorState.plan_type = s.plan_type;
+            editorState.title = s.title;
+            editorState.notes = s.notes;
+            editorState.ingredients = s.ingredients;
+            renderEditor();
+            editorMsg(`✨ Suggested: <b>${esc(s.title)}</b>. Tweak anything, then Save.`);
+        } catch (e) {
+            console.error(e);
+            editorMsg('⚠️ Suggestion failed. You can still fill the plan in yourself.');
+        }
+    }
+
+    async function savePlan() {
+        try {
+            await api('/api/plan', 'POST', editorState);
+            await loadWeek();
+            editorMsg('💾 Saved!');
+        } catch (e) { console.error(e); editorMsg('⚠️ Could not save. Is the server running?'); }
+    }
+
+    async function removePlan() {
+        try {
+            await api(`/api/plan/${editingDate}`, 'DELETE');
+            editingDate = null; editorState = null;
+            loadWeek();
+        } catch (e) { console.error(e); }
+    }
+
+    async function markEaten() {
+        try {
+            const done = await api(`/api/plan/${editingDate}/complete`, 'POST');
+            await loadWeek();
+            openDay(done.date);
+            const consumed = done.consumed && done.consumed.length
+                ? `Deducted from fridge: ${done.consumed.map(esc).join(', ')}.`
+                : 'Nothing needed deducting from the fridge.';
+            editorMsg(`🎉 Enjoy! ${consumed}`);
+        } catch (e) { console.error(e); }
+    }
+
+    function renderShoppingList() {
+        const box = document.getElementById('shopping-list');
+        const needed = [];
+        for (const p of Object.values(weekPlans)) {
+            if (p.status === 'done') continue;
+            for (const i of (p.ingredients || [])) {
+                if (!i.have && !needed.some(n => n.toLowerCase() === i.name.toLowerCase())) needed.push(i.name);
+            }
+        }
+        box.innerHTML = needed.length
+            ? `<div class="expiring-box" style="background:#f1f0fb; border-color:#d6d1f5">🛒 <b>Shopping list for this week:</b><br>${needed.map(esc).join(' · ')}</div>`
+            : '';
+    }
+
+    // ==========================================
+    // 👤 PROFILE PERSISTENCE (localStorage)
+    // ==========================================
+
+    function saveProfile() {
+        const state = {};
+        document.querySelectorAll('.tag-check').forEach(c => state[c.value] = c.checked);
+        localStorage.setItem('vibe_profile', JSON.stringify(state));
+    }
+
+    function loadProfileFromStorage() {
+        try {
+            const state = JSON.parse(localStorage.getItem('vibe_profile') || '{}');
+            document.querySelectorAll('.tag-check').forEach(c => { if (c.value in state) c.checked = state[c.value]; });
+        } catch (e) { /* corrupted storage — just start fresh */ }
+        document.querySelectorAll('.tag-check').forEach(c => c.addEventListener('change', saveProfile));
+    }
+
+    loadProfileFromStorage();
+
+    // "Only what I can cook right now" implies prioritising the fridge — tie the toggles together
+    (function linkFridgeToggles() {
+        const soft = document.getElementById('use-fridge-toggle');
+        const strict = document.getElementById('fridge-only-toggle');
+        strict.addEventListener('change', () => {
+            if (strict.checked) { soft.checked = true; soft.disabled = true; }
+            else { soft.disabled = false; }
+        });
+    })();
 </script>
 
 </body>
