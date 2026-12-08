@@ -96,6 +96,7 @@
         .lang-btn { border: 2px solid var(--secondary); background: white; color: var(--primary); border-radius: 14px; padding: 4px 12px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
         .ing-row { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; margin-top: 6px; }
         .ing-row .ing-name { flex: 1; min-width: 0; }
+        .chip-btn { border: 1px solid var(--secondary); background: white; color: var(--primary); border-radius: 14px; padding: 3px 10px; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
         .ing-add { display: flex; gap: 8px; margin-top: 10px; }
         .ing-add .input-box { flex: 1; min-width: 0; padding: 8px 10px; font-size: 0.9rem; }
         .ing-add .btn-secondary { width: auto; margin-top: 0; flex-shrink: 0; }
@@ -193,6 +194,7 @@
             <input type="date" id="f-exp" class="input-box" title="Expiry date (optional)" data-i18n-title="fridge.expTitle">
         </div>
         <button class="btn-main" onclick="addFridgeItem()" data-i18n="fridge.btn">Add to Fridge</button>
+        <div id="fridge-msg"></div>
         <div id="fridge-content"></div>
     </div>
 
@@ -205,6 +207,7 @@
         <div id="week-days"></div>
         <div id="plan-editor-holder"></div>
         <div id="shopping-list"></div>
+        <div id="shop-msg"></div>
     </div>
 
     <div id="result-area" class="result-card">
@@ -253,6 +256,15 @@
             'cook.defaultQuery': 'Surprise me with safe food',
             'cook.loading': 'Finding the perfect recipe...',
             'cook.tip': 'Tip:',
+            'cook.addPlan': '📅 Add to plan', 'cook.today': 'Today',
+            'cook.added': '✅ Added to {date}.', 'cook.toBuy': "To buy: {items}. It's on the shopping list.",
+            'cook.allHave': 'Everything is in your fridge.', 'cook.noIngredients': 'You can add its ingredients in the plan.',
+            'cook.exists': 'That day already has a plan: {title}.', 'cook.replace': 'Replace it',
+            'cook.viewPlan': '📅 Open the plan', 'cook.addErr': '⚠️ Could not add to the plan. Is the server running?',
+            'shop.bought': '✅ Bought', 'shop.remove': 'Remove {name} from the list',
+            'shop.boughtMsg': '✅ {name} is in the fridge now.', 'shop.removedMsg': '🗑 {name} removed from the list.',
+            'shop.err': '⚠️ Could not update the list. Is the server running?',
+            'fridge.ticked': '🛒 Ticked off the shopping list: {items}',
             'cook.another': '🔄 Another option · {i} of {n}',
             'cook.onlyOne': 'ℹ️ This is the only dish that fits right now. Add a few ingredients or loosen a filter for more options.',
             'out.label': 'What are you craving?',
@@ -330,6 +342,15 @@
             'cook.defaultQuery': '给我推荐一道安全的菜',
             'cook.loading': '正在挑选最合适的菜谱……',
             'cook.tip': '小贴士：',
+            'cook.addPlan': '📅 加入计划', 'cook.today': '今天',
+            'cook.added': '✅ 已加入 {date} 的计划。', 'cook.toBuy': '需要买：{items}，已加入购物清单。',
+            'cook.allHave': '食材冰箱里都有。', 'cook.noIngredients': '可以在计划里添加食材。',
+            'cook.exists': '这天已经有计划：{title}。', 'cook.replace': '替换',
+            'cook.viewPlan': '📅 查看计划', 'cook.addErr': '⚠️ 无法加入计划，服务器在运行吗？',
+            'shop.bought': '✅ 买到了', 'shop.remove': '从清单删除 {name}',
+            'shop.boughtMsg': '✅ {name} 已放进冰箱。', 'shop.removedMsg': '🗑 已从清单删除 {name}。',
+            'shop.err': '⚠️ 无法更新清单，服务器在运行吗？',
+            'fridge.ticked': '🛒 已从购物清单划掉：{items}',
             'cook.another': '🔄 换一个 · 第 {i}/{n} 个',
             'cook.onlyOne': 'ℹ️ 目前只有这一道菜符合条件。添加几样食材或放宽筛选，就会有更多选择。',
             'out.label': '你想吃什么？',
@@ -426,6 +447,9 @@
         document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', TAB_ORDER[i] === mode));
         document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
         document.getElementById('panel-' + mode).classList.add('active');
+        currentTab = mode;
+        // The result card belongs to the tab that asked for it (a recipe shouldn't hang under the planner)
+        document.getElementById('result-area').style.display = resultTab === mode ? 'block' : 'none';
 
         if (mode === 'out') initLocation();   // Request GPS when switching to map mode
         if (mode === 'fridge') loadFridge();
@@ -538,8 +562,55 @@
         let body = esc(r.reason) + "<br>💡 <b>" + t('cook.tip') + "</b> " + esc(r.cooking_tip);
         if (n > 1) body += `<button class="btn-secondary" onclick="nextRecipeOption()">${t('cook.another', {i: recipeIdx + 1, n})}</button>`;
         else if (r.reason) body += `<div class="small-note">${t('cook.onlyOne')}</div>`;
+        body += `<div class="ing-add" style="margin-top:12px">
+                <select id="plan-day" class="input-box" onchange="planDay = this.value">${dayOptions()}</select>
+                <button class="btn-secondary" onclick="addRecipeToPlan(false)">${t('cook.addPlan')}</button>
+            </div><div id="plan-add-msg"></div>`;
         showResult(r.dish, body);
         recipeShowing = true;
+    }
+
+    // --- Cook → Plan ---
+    let planDay = null;
+
+    function dayOptions() {
+        const days = Array.from({length: 7}, (_, i) => {
+            const d = new Date(todayIso() + 'T12:00:00'); d.setDate(d.getDate() + i);
+            return d.toLocaleDateString('en-CA');
+        });
+        if (!days.includes(planDay)) planDay = days[0];
+        return days.map((d, i) => `<option value="${d}" ${d === planDay ? 'selected' : ''}>${i === 0 ? t('cook.today') + ' · ' : ''}${prettyDate(d)}</option>`).join('');
+    }
+
+    async function addRecipeToPlan(replace) {
+        const r = recipeOptions[recipeIdx];
+        const box = document.getElementById('plan-add-msg');
+        const notes = [r.reason, r.cooking_tip ? '💡 ' + r.cooking_tip : ''].filter(Boolean).join(' ');
+        try {
+            const res = await api('/api/plan/from-dish', 'POST', { date: planDay, dish_key: r.key || '', title: r.dish, notes, lang, replace });
+            if (res.conflict) {
+                const ex = res.existing;
+                box.innerHTML = `<div class="toast" style="background:#fff8e6; color:#8a6d1a">${t('cook.exists', {title: esc(ex.title || t('plan.' + ex.plan_type))})}
+                    <button class="btn-secondary" onclick="addRecipeToPlan(true)">${t('cook.replace')}</button></div>`;
+                return;
+            }
+            const ings = res.plan.ingredients;
+            const toBuy = ings.filter(i => !i.have).map(i => esc(i.name));
+            const detail = !ings.length ? t('cook.noIngredients')
+                : toBuy.length ? t('cook.toBuy', {items: toBuy.join(lang === 'zh' ? '、' : ', ')}) : t('cook.allHave');
+            box.innerHTML = `<div class="toast">${t('cook.added', {date: prettyDate(planDay)})} ${detail}
+                <button class="btn-secondary" onclick="openPlanDay('${planDay}')">${t('cook.viewPlan')}</button></div>`;
+        } catch (e) { console.error(e); box.innerHTML = `<div class="toast">${t('cook.addErr')}</div>`; }
+    }
+
+    // Jump to the Plan tab with a given day open (switching week if needed)
+    let pendingOpenDay = null;
+    function openPlanDay(iso) {
+        const monday = x => { const d = new Date(x + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
+        weekOffset = Math.round((monday(iso) - monday(todayIso())) / (7 * 86400000));
+        editingDate = null; editorState = null;
+        pendingOpenDay = iso;
+        switchTab('plan');
     }
 
     function nextRecipeOption() {
@@ -563,8 +634,11 @@
         return {};
     }
     
+    let currentTab = 'cook', resultTab = null;
+
     function showLoading(msg) {
         recipeShowing = false;
+        resultTab = currentTab;
         document.getElementById('result-area').style.display = 'block';
         document.getElementById('res-title').innerText = t('res.thinking');
         document.getElementById('res-body').innerText = msg;
@@ -626,7 +700,8 @@
         const name = document.getElementById('f-name').value.trim();
         if (!name) { document.getElementById('f-name').focus(); return; }
         try {
-            await api('/api/fridge', 'POST', {
+            document.getElementById('fridge-msg').innerHTML = '';
+            const added = await api('/api/fridge', 'POST', {
                 name,
                 quantity: parseFloat(document.getElementById('f-qty').value) || 1,
                 unit: document.getElementById('f-unit').value.trim(),
@@ -637,6 +712,10 @@
             document.getElementById('f-qty').value = 1;
             document.getElementById('f-exp').value = '';
             document.getElementById('f-name').focus();
+            if (added.ticked_off && added.ticked_off.length) {
+                document.getElementById('fridge-msg').innerHTML =
+                    `<div class="toast">${t('fridge.ticked', {items: added.ticked_off.map(esc).join(lang === 'zh' ? '、' : ', ')})}</div>`;
+            }
             loadFridge();
         } catch (e) { console.error(e); }
     }
@@ -738,6 +817,7 @@
         renderWeek();
         renderEditor();
         renderShoppingList();
+        if (pendingOpenDay) { const d = pendingOpenDay; pendingOpenDay = null; openDay(d); }
     }
 
     function renderWeek() {
@@ -914,9 +994,41 @@
                 if (!i.have && !needed.some(n => n.toLowerCase() === i.name.toLowerCase())) needed.push(i.name);
             }
         }
+        shoppingItems = needed;
         box.innerHTML = needed.length
-            ? `<div class="expiring-box" style="background:#f1f0fb; border-color:#d6d1f5">🛒 <b>${t('plan.shopping')}</b><br>${needed.map(esc).join(' · ')}</div>`
+            ? `<div class="expiring-box" style="background:#f1f0fb; border-color:#d6d1f5">🛒 <b>${t('plan.shopping')}</b>` +
+              needed.map((n, k) => `<div class="ing-row">
+                    <span class="ing-name">${esc(n)}</span>
+                    <button class="chip-btn" onclick="shopAction('bought', ${k})">${t('shop.bought')}</button>
+                    <button class="icon-btn" onclick="shopAction('remove', ${k})" title="${esc(t('shop.remove', {name: n}))}" aria-label="${esc(t('shop.remove', {name: n}))}">✕</button>
+                </div>`).join('') + `</div>`
             : '';
+    }
+
+    // Shopping list → Fridge ("bought") or just off the list ("remove"), then refresh everything
+    let shoppingItems = [];
+    async function shopAction(action, k) {
+        const name = shoppingItems[k];
+        const dates = weekDates();
+        const msg = document.getElementById('shop-msg');
+        try {
+            await api(`/api/shopping/${action}`, 'POST', { start: dates[0], end: dates[6], name });
+            await loadWeek();
+            syncEditorFromSaved();
+            msg.innerHTML = `<div class="toast">${t(action === 'bought' ? 'shop.boughtMsg' : 'shop.removedMsg', {name: esc(name)})}</div>`;
+        } catch (e) { console.error(e); msg.innerHTML = `<div class="toast">${t('shop.err')}</div>`; }
+    }
+
+    // After the list changed a saved plan, update the open editor without losing other unsaved edits
+    function syncEditorFromSaved() {
+        const saved = editingDate && weekPlans[editingDate];
+        if (!saved || !editorState) return;
+        editorState.ingredients = editorState.ingredients.filter(i => {
+            const s = saved.ingredients.find(x => x.name.toLowerCase() === i.name.toLowerCase());
+            if (s) { i.have = s.have; return true; }
+            return i.have;  // a to-buy item that's gone from the saved plan was removed from the list
+        });
+        renderEditor();
     }
 
     // ==========================================
