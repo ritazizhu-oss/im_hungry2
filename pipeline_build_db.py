@@ -185,7 +185,7 @@ def update_aliases(conn):
     try:
         answers = ask_claude(
             "For each English cooking ingredient below, list the Simplified Chinese names a home cook in China would "
-            "type for it in a fridge/pantry list: the standard name plus common synonyms and everyday forms "
+            "type for it in a fridge/pantry list: the standard shopping-list name FIRST, then common synonyms and everyday forms "
             '(e.g. "rice": ["大米", "米饭", "米"], "scallion": ["葱", "小葱", "香葱"]). Do not include names that mean a '
             "different ingredient. Return JSON ONLY: an object mapping each English name exactly as given to a list "
             "of Chinese names.\n" + json.dumps(missing, ensure_ascii=False))
@@ -194,7 +194,7 @@ def update_aliases(conn):
         return
     for name, cn in answers.items():
         if name in missing and isinstance(cn, list) and cn:
-            aliases[name] = sorted(set(cn))
+            aliases[name] = list(dict.fromkeys(c.strip() for c in cn if c.strip()))  # standard name stays first
     with open(ALIAS_FILE, "w", encoding="utf-8") as f:
         json.dump(dict(sorted(aliases.items())), f, ensure_ascii=False, indent=1)
 

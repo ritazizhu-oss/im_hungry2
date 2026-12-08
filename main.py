@@ -3,6 +3,7 @@
 
 import os
 import json
+from datetime import date
 import re
 import sqlite3
 import shlex
@@ -164,6 +165,19 @@ class PlanIn(BaseModel):
     notes: str = ""
     ingredients: List[PlanIngredient] = []
 
+class DishPlanIn(BaseModel):
+    date: str
+    dish_key: str = ""      # catalog name; empty for a dish the AI made up (no ingredient list then)
+    title: str = ""
+    notes: str = ""
+    lang: str = "en"
+    replace: bool = False   # overwrite an existing plan on that day
+
+class ShoppingItemIn(BaseModel):
+    start: str              # the week shown in the planner
+    end: str
+    name: str
+
 class SuggestQuery(BaseModel):
     date: str
     profile: UserProfile
@@ -324,7 +338,7 @@ async def recommend_recipe(query: SearchQuery):
                      for i, d in enumerate(candidates[:3])]
         database.add_recipe_history(picks[0]["_name"], source="recipe")  # the one shown first
         for p in picks:
-            p.pop("_name")
+            p["key"] = p.pop("_name")  # catalog name, used by "Add to plan"
         # First pick at the top level (as before), the rest as alternatives for "Another option"
         result = dict(picks[0], alternatives=picks[1:3])
         return {"result": json.dumps(result, ensure_ascii=False)}
@@ -469,9 +483,32 @@ async def recommend_restaurant(query: SearchQuery):
 def get_fridge():
     return {"items": database.list_fridge_items()}
 
+def _open_plans(start: str, end: str) -> list[dict]:
+    return [p for p in database.list_plans(start, end) if p.get("status") != "done"]
+
+
+def tick_off_shopping(fridge_name: str, start: str, end: str) -> list[str]:
+    """Something arrived in the fridge: mark matching need-to-buy ingredients in open plans as on hand.
+    The ingredient takes the fridge item's name, so 'mark as eaten' later deducts the right item."""
+    ticked = []
+    for plan in _open_plans(start, end):
+        changed = False
+        for ing in plan["ingredients"]:
+            if not ing.get("have") and catalog.same_food(ing["name"], fridge_name):
+                ticked.append(ing["name"])
+                ing.update(name=fridge_name, have=True)
+                changed = True
+        if changed:
+            database.set_plan_ingredients(plan["date"], plan["ingredients"])
+    return sorted(set(ticked))
+
+
 @app.post("/api/fridge")
 def add_fridge(item: FridgeItemIn):
-    return database.add_fridge_item(item.name, item.quantity, item.unit, item.category, item.expiry_date)
+    added = database.add_fridge_item(item.name, item.quantity, item.unit, item.category, item.expiry_date)
+    # Bought something on the list? Tick it off in today's and future plans.
+    added["ticked_off"] = tick_off_shopping(added["name"], date.today().isoformat(), "9999-12-31")
+    return added
 
 @app.put("/api/fridge/{item_id}")
 def update_fridge(item_id: int, item: FridgeItemIn):
@@ -511,6 +548,45 @@ def complete_plan(plan_date: str):
     if not plan:
         raise HTTPException(status_code=404, detail="No plan on that date")
     return plan
+
+@app.post("/api/plan/from-dish")
+def plan_from_dish(body: DishPlanIn):
+    """Cook tab → Plan: put a recommended dish on a day, with its ingredients
+    (fridge items on hand, the rest on the shopping list)."""
+    existing = database.get_plan(body.date)
+    if existing and not body.replace:
+        return {"conflict": True, "existing": existing}
+    dish = catalog.find_by_name(body.dish_key) if body.dish_key else None
+    ingredients = catalog.plan_ingredients(dish, database.list_fridge_items(), body.lang) if dish else []
+    plan_type = "buy_cook" if any(not i["have"] for i in ingredients) else "cook"
+    title = body.title or (dish_label(dish, body.lang) if dish else "")
+    return {"conflict": False, "plan": database.upsert_plan(body.date, plan_type, title, body.notes, ingredients)}
+
+
+@app.post("/api/shopping/bought")
+def shopping_bought(item: ShoppingItemIn):
+    """Shopping list → Fridge: the item goes into the fridge and is marked on hand in this week's plans."""
+    added = database.add_fridge_item(item.name)
+    for plan in _open_plans(item.start, item.end):
+        if any(i["name"].lower() == item.name.lower() and not i.get("have") for i in plan["ingredients"]):
+            for i in plan["ingredients"]:
+                if i["name"].lower() == item.name.lower():
+                    i["have"] = True
+            database.set_plan_ingredients(plan["date"], plan["ingredients"])
+    return {"fridge_item": added}
+
+
+@app.post("/api/shopping/remove")
+def shopping_remove(item: ShoppingItemIn):
+    """Not needed after all: drop the item from this week's open plans."""
+    removed_from = []
+    for plan in _open_plans(item.start, item.end):
+        kept = [i for i in plan["ingredients"] if i.get("have") or i["name"].lower() != item.name.lower()]
+        if len(kept) != len(plan["ingredients"]):
+            database.set_plan_ingredients(plan["date"], kept)
+            removed_from.append(plan["date"])
+    return {"removed_from": removed_from}
+
 
 @app.post("/api/plan/suggest")
 async def suggest_plan(query: SuggestQuery):

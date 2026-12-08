@@ -164,6 +164,41 @@ def _craving_names_dish(craving: str, craving_tokens: set, d: dict) -> bool:
     return bool(name_cn) and name_cn in (craving or "")
 
 
+def same_food(a: str, b: str) -> bool:
+    """Do two names mean the same food? Works across languages via the alias list
+    (鸡腿肉 ~ chicken ~ 鸡肉), but never by substring (玉米 is not 米)."""
+    ta, tb = fridge_terms([{"name": a}]), fridge_terms([{"name": b}])
+    return any(_same_ingredient(x, y) for x in ta for y in tb)
+
+
+def cn_name(ingredient: str) -> str:
+    """Standard Chinese name for a catalog ingredient (first entry in ingredient_aliases.json)."""
+    try:
+        with open(ALIAS_FILE, encoding="utf-8") as f:
+            names = json.load(f).get(ingredient) or []
+    except OSError:
+        names = []
+    return names[0] if names else ingredient
+
+
+def plan_ingredients(dish: dict, fridge_items: list, lang: str = "en") -> list[dict]:
+    """A dish's ingredients for a meal plan. Fridge items are 'have' under the fridge's own name
+    (so 'mark as eaten' can deduct them); the rest are to buy. Pantry staples are left out."""
+    fresh = [i for i in fridge_items if i.get("expiry_status") != "expired"]
+    out = []
+    for ing in dish["main_ingredients"]:
+        if ing in PANTRY_STAPLES:
+            continue
+        matches = [f for f in fresh if any(_same_ingredient(ing, t) for t in fridge_terms([f]))]
+        # Both 鸡蛋 and egg in the fridge? Use the one in the UI language.
+        is_cn = lambda f: bool(re.search(r"[一-鿿]", f["name"]))
+        match = next((f for f in matches if is_cn(f) == (lang == "zh")), matches[0] if matches else None)
+        name = match["name"] if match else (cn_name(ing) if lang == "zh" else ing)
+        if all(o["name"].lower() != name.lower() for o in out):
+            out.append({"name": name, "have": match is not None})
+    return out
+
+
 def search(craving: str, allergens: list, food_triggers: list,
            fridge_items: list = None, avoid_dishes: list = None, limit: int = 10,
            fridge_only: bool = False, prefer_mains: bool = False) -> list[dict]:

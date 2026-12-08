@@ -202,6 +202,13 @@ def upsert_plan(plan_date, plan_type, title="", notes="", ingredients=None) -> d
     return get_plan(plan_date)
 
 
+def set_plan_ingredients(plan_date: str, ingredients: list) -> None:
+    conn = get_conn()
+    conn.execute("UPDATE meal_plans SET ingredients = ? WHERE date = ?", (json.dumps(ingredients), plan_date))
+    conn.commit()
+    conn.close()
+
+
 def delete_plan(plan_date: str) -> bool:
     conn = get_conn()
     cur = conn.execute("DELETE FROM meal_plans WHERE date = ?", (plan_date,))
